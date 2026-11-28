@@ -1,8 +1,10 @@
 # AI Visibility Audit
 
-A self-serve check for local businesses: when someone asks ChatGPT for a service in their city, does it recommend you, or the business down the street?
+A local SEO audit for a small business: Google rank, reviews versus competitors, website health, and whether the name, address, and phone match. What ChatGPT says is a bonus section, not the score.
 
-Launch uses ChatGPT only. The free result is an AI Visibility Score, the prompts ChatGPT was asked, whether you were named, your rank, the competitors, and the first two fixes. The paid report adds cited sources, what is missing, how to improve your GEO, a website audit, Google Business and Yelp, a PDF, and an email.
+Suggested repo description: Local SEO audit for small businesses: Google rank, reviews, site health, listings, plus what ChatGPT says.
+
+The free result is a weighted local SEO score and the first two fixes. The paid report adds every section, what is missing, how to improve, a PDF, and an email. A Competitor Spy Report is a separate add-on.
 
 Perplexity, Gemini, Google AI Overviews, and Grok stay in the codebase behind `ENABLED_ENGINES`. They are not shown until that flag lists them.
 
@@ -12,7 +14,7 @@ Perplexity, Gemini, Google AI Overviews, and Grok stay in the codebase behind `E
 
 Local discovery is moving from a list of blue links to an answer. A homeowner asks for an HVAC company, a parent asks for a dentist, a person asks for a family lawyer, and the assistant names two or three businesses. If yours is missing, that conversation never becomes a call.
 
-The work of showing up there is generative engine optimization: pages and profiles an assistant can quote, a consistent name, address, and phone, and proof that is easy to cite. This app is the measurement loop for that work. It asks the prompts a customer would ask, reads who got named, and turns the gaps into a short plan.
+The work is ordinary local SEO: rank in the map pack, collect reviews, keep the site fast, and make the name, address, and phone match everywhere. This app measures that, then adds what ChatGPT says as a bonus.
 
 ## Demo
 
@@ -32,7 +34,7 @@ Open [http://localhost:3000](http://localhost:3000). You do not need `.env.local
 
 Harbor & Pine HVAC is the weak sample (score 32). ChatGPT names other Irvine HVAC shops for "best HVAC in Irvine" and does not name Harbor & Pine. Mesa Bright Dental is the strong sample. Northline Family Law sits in between. A name that is not one of those three still completes the flow, labeled as a generated illustration.
 
-The landing page includes a "What you get" section built from that Harbor & Pine sample: the score, the ChatGPT answer, what's missing, and how to improve GEO. "Where search is going" plots ChatGPT weekly users only, from published figures in `lib/content/search-trend.ts`. Google is a separate note, not a second line on that chart.
+The landing page includes a sample local SEO report for Harbor & Pine HVAC. "And search is changing" plots ChatGPT weekly users only. Google is a separate note, not a second line on that chart.
 
 Price variant A or B ($49 or $79 by default) is chosen once per browser and stored in `localStorage` and a cookie. The customer sees one price. The variant is recorded with the audit.
 
@@ -76,7 +78,7 @@ Other engine adapters remain in `lib/engines/adapters.ts`. Set `ENABLED_ENGINES=
 
 The business name is not added to the ChatGPT prompt. Doing that would make the model mention the business because it was asked.
 
-A free audit is about four web-search calls. At roughly $0.01 per search plus gpt-4.1-mini tokens, that is about **$0.05 per free audit** and about **$0.07** if the paid pass adds the branded prompt. `MAX_PROMPTS_PER_AUDIT` (default 5) and `MAX_AUDIT_COST_USD` (default $0.15) stop a run from going past that estimate. The cap is local. It is not an OpenAI budget. If ChatGPT fails, the audit returns an error and does not pretend the score is zero. `AUDIT_RATE_LIMIT` defaults to 8 audits per IP per 10 minutes.
+A live audit is about 6 SerpApi searches (3 queries on Google and 3 on Google Maps) plus up to 4 ChatGPT web-search calls. SerpApi is about $0.01 per search, so about **$0.06**. ChatGPT is about **$0.05**. Together, about **$0.11 to $0.15** per audit. PageSpeed is free. The Competitor Spy add-on reuses those results. `MAX_PROMPTS_PER_AUDIT` (default 5) and `MAX_AUDIT_COST_USD` (default $0.15) cap the ChatGPT side. `AUDIT_RATE_LIMIT` defaults to 8 audits per IP per 10 minutes. If ChatGPT fails, the Google score still stands.
 
 ## How the score works
 

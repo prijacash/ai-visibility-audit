@@ -31,6 +31,7 @@ export async function POST(request: Request) {
       variant: parsed.data.variant,
       origin: requestOrigin(request),
       utm: utmOf(parsed.data.utm),
+      spy: parsed.data.spy === true,
     });
     recordEvent({
       name: "checkout_started",

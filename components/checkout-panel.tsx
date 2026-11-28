@@ -10,12 +10,14 @@ export function CheckoutPanel({
   initial,
   checkout,
   prices,
+  spyPrices,
   stripeNote,
 }: {
   id: string;
   initial: { input: AuditInput; variant: PriceVariant; utm: Utm } | null;
   checkout: "stripe" | "simulated";
   prices: Record<PriceVariant, string>;
+  spyPrices: Record<PriceVariant, string>;
   stripeNote: string | null;
 }) {
   const router = useRouter();
@@ -23,6 +25,7 @@ export function CheckoutPanel({
   const details = stored ?? initial;
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [spy, setSpy] = useState(false);
 
   if (!details) {
     return (
@@ -44,7 +47,7 @@ export function CheckoutPanel({
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ input: details.input, variant: details.variant, utm: details.utm }),
+        body: JSON.stringify({ input: details.input, variant: details.variant, utm: details.utm, spy }),
       });
       const payload = (await response.json()) as { url?: string; redirect?: string; error?: string };
       if (!response.ok) {
@@ -71,7 +74,7 @@ export function CheckoutPanel({
   return (
     <div className="mx-auto max-w-lg px-4 py-10">
       <p className="text-sm font-semibold uppercase tracking-wide text-teal">Checkout</p>
-      <h1 className="display mt-2 text-4xl text-navy">Full AI visibility report</h1>
+      <h1 className="display mt-2 text-4xl text-navy">Full local SEO report</h1>
       <div className="mt-6 rounded-3xl border border-line bg-white p-5">
         <p className="text-sm text-muted">{details.input.businessName}</p>
         <p className="mt-1 text-sm text-muted">
@@ -80,10 +83,14 @@ export function CheckoutPanel({
         <p className="display mt-4 text-4xl text-navy">{price}</p>
         <p className="mt-2 text-sm text-muted">Report email: {details.input.email}</p>
         <ul className="mt-4 grid gap-1 text-sm text-ink">
-          <li>Every ChatGPT prompt, competitor, and cited source</li>
-          <li>What is missing, and how to improve your GEO</li>
-          <li>Website, Google Business, Yelp, and a PDF</li>
+          <li>Google rank, reviews, site health, and listings</li>
+          <li>What is missing, and how to improve</li>
+          <li>ChatGPT bonus and a PDF</li>
         </ul>
+        <label className="mt-4 flex items-start gap-3 text-sm text-navy">
+          <input type="checkbox" className="mt-1" checked={spy} onChange={(event) => setSpy(event.target.checked)} />
+          <span>Add the Competitor Spy Report for {spyPrices[details.variant]}. Side-by-side gaps for the top 3 competitors.</span>
+        </label>
         {stripeNote ? <p className="mt-4 text-sm text-alert">{stripeNote}</p> : null}
         <p className="mt-4 text-sm leading-6 text-muted">
           {checkout === "stripe"

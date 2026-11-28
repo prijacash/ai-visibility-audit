@@ -8,9 +8,9 @@ export function SiteHeader() {
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-navy text-xs font-semibold text-teal-bright">
             AI
           </span>
-          <span className="text-sm font-semibold tracking-tight sm:text-base">AI Visibility Audit</span>
+          <span className="text-sm font-semibold tracking-tight sm:text-base">Local SEO Audit</span>
         </Link>
-        <p className="hidden text-sm text-muted sm:block">Does ChatGPT recommend your business?</p>
+        <p className="hidden text-sm text-muted sm:block">Google rank, reviews, and what ChatGPT says</p>
       </div>
     </header>
   );

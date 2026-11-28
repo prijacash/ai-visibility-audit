@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { AuditScreen } from "@/components/audit-screen";
 import { runAudit } from "@/lib/agent/run";
-import { priceDisplay } from "@/lib/billing/prices";
+import { priceDisplay, spyPriceDisplay } from "@/lib/billing/prices";
 import { getCheckoutMode } from "@/lib/config";
 import { profileById } from "@/lib/demo/catalog";
 import { toFreeAudit, type AuditOffer } from "@/lib/present";
@@ -37,6 +37,7 @@ export default async function AuditPage({
         initial={initial}
         cancelled={query.checkout === "cancel"}
         prices={{ a: priceDisplay("a"), b: priceDisplay("b") }}
+        spyPrices={{ a: spyPriceDisplay("a"), b: spyPriceDisplay("b") }}
         checkout={getCheckoutMode()}
       />
     </main>

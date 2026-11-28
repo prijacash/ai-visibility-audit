@@ -11,8 +11,10 @@ export async function fulfillOrder(options: {
   sessionId: string;
   utm?: Utm;
   reportUrl?: string;
+  spy?: boolean;
 }): Promise<{ record: AuditRecord; email: EmailDelivery }> {
   const existing = findOrder(options.sessionId);
+  const alreadySpy = existing?.spy === true;
   const record = await runAudit(options.input, "full");
   if (existing) {
     return {
@@ -38,6 +40,7 @@ export async function fulfillOrder(options: {
     input: record.input,
     variant: options.variant,
     utm: options.utm,
+    spy: options.spy || alreadySpy,
   });
   recordEvent({
     name: "purchase_completed",
@@ -46,5 +49,14 @@ export async function fulfillOrder(options: {
     utm: options.utm,
     auditId: record.id,
   });
+  if (options.spy) {
+    recordEvent({
+      name: "spy_purchased",
+      variant: options.variant,
+      category: record.input.category,
+      utm: options.utm,
+      auditId: record.id,
+    });
+  }
   return { record, email };
 }

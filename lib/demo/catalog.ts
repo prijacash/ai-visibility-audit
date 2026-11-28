@@ -14,7 +14,7 @@ export type DemoProfile = {
   listings: ListingProfile[];
 };
 
-function checks(partial: Record<WebsiteCheck["id"], { passed: boolean; detail: string }>): WebsiteCheck[] {
+function checks(partial: Partial<Record<WebsiteCheck["id"], { passed: boolean; detail: string }>>): WebsiteCheck[] {
   const labels: Record<WebsiteCheck["id"], string> = {
     faq: "FAQ content",
     schema_local: "LocalBusiness schema",
@@ -22,12 +22,20 @@ function checks(partial: Record<WebsiteCheck["id"], { passed: boolean; detail: s
     nap: "Name, address, and phone",
     contact: "Contact path",
     booking: "Booking path",
+    title: "Title tag",
+    meta_description: "Meta description",
+    h1: "H1",
+    service_city: "Service and city on the page",
+    service_pages: "Dedicated service links",
+    https: "HTTPS",
+    custom_domain: "Custom domain",
+    viewport: "Mobile viewport",
   };
   return (Object.keys(labels) as WebsiteCheck["id"][]).map((id) => ({
     id,
     label: labels[id],
-    passed: partial[id].passed,
-    detail: partial[id].detail,
+    passed: partial[id]?.passed ?? false,
+    detail: partial[id]?.detail ?? "Not included in this prepared sample.",
   }));
 }
 

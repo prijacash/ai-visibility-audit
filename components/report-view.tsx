@@ -2,6 +2,7 @@ import { DownloadPdf } from "@/components/download-pdf";
 import { EngineList } from "@/components/engine-list";
 import { GapList, GeoActionList } from "@/components/geo-brief";
 import { ScoreRing } from "@/components/score-ring";
+import { SpyReport } from "@/components/spy-report";
 import { getSubscriptionStub } from "@/lib/billing/subscription";
 import { dataLabelCopy } from "@/lib/present";
 import { ENGINE_LABELS, type AuditRecord, type EmailPreview } from "@/lib/types";
@@ -12,12 +13,16 @@ export function ReportView({
   emailMode,
   token,
   sessionId,
+  spyUnlocked = false,
+  spyVariant = "a",
 }: {
   record: AuditRecord;
   email: EmailPreview | null;
   emailMode: "resend" | "preview";
   token?: string;
   sessionId?: string;
+  spyUnlocked?: boolean;
+  spyVariant?: "a" | "b";
 }) {
   const banner = dataLabelCopy(record);
   const subscription = getSubscriptionStub();
@@ -30,9 +35,9 @@ export function ReportView({
         <p className="rounded-2xl border border-teal/30 bg-teal-soft px-4 py-3 text-sm leading-6 text-navy">{banner}</p>
       ) : null}
       <header className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-        <ScoreRing score={record.score.overall} />
+        <ScoreRing score={record.local.sections.overall} />
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-teal">Full report</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-teal">Local SEO report</p>
           <h1 className="display mt-1 text-4xl text-navy">{record.input.businessName}</h1>
           <p className="mt-1 text-sm text-muted">
             {record.input.category} · {record.input.city}
@@ -45,9 +50,45 @@ export function ReportView({
       </header>
 
       <section>
-        <h2 className="text-lg font-semibold text-navy">
-          {record.engines.length === 1 && record.engines[0]?.engine === "chatgpt" ? "ChatGPT" : "Engines"}
-        </h2>
+        <h2 className="text-lg font-semibold text-navy">Google rank</h2>
+        <ul className="mt-3 grid gap-2">
+          {record.local.ranks.map((row) => (
+            <li key={row.query} className="rounded-2xl border border-line bg-white px-4 py-3 text-sm">
+              <p className="font-medium text-navy">{row.query}</p>
+              <p className="mt-1 text-muted">
+                Search {row.searchPosition == null ? "not in the top results" : `#${row.searchPosition}`} · Maps {row.mapsPosition == null ? "not in the pack" : `#${row.mapsPosition}`}
+              </p>
+              {row.leaders.length > 0 ? <p className="mt-1 text-alert">Ahead: {row.leaders.join(", ")}</p> : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2 className="text-lg font-semibold text-navy">Reviews</h2>
+        <p className="mt-2 text-sm text-ink">
+          {record.local.reviews.business.name}: {record.local.reviews.business.rating} stars, {record.local.reviews.business.count} reviews
+        </p>
+        <ul className="mt-2 grid gap-1 text-sm text-alert">
+          {record.local.reviews.competitors.map((row) => (
+            <li key={row.name}>{row.name}: {row.rating} stars, {row.count} reviews</li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2 className="text-lg font-semibold text-navy">Listings</h2>
+        <ul className="mt-3 grid gap-2">
+          {record.local.nap.map((row) => (
+            <li key={row.field} className="rounded-2xl border border-line bg-white px-4 py-3 text-sm">
+              <span className={row.consistent ? "font-semibold text-teal" : "font-semibold text-alert"}>{row.consistent ? "Match" : "Mismatch"}</span>
+              <span className="text-navy"> · {row.field}</span>
+              <p className="mt-1 text-muted">Site {row.website} · Google {row.google} · Yelp {row.yelp}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+        <SpyReport local={record.local} unlocked={spyUnlocked} variant={spyVariant} />
+      <section>
+        <h2 className="text-lg font-semibold text-navy">Bonus: what ChatGPT says</h2>
         <div className="mt-3">
           <EngineList engines={record.engines} />
         </div>
@@ -62,7 +103,7 @@ export function ReportView({
       </section>
 
       <section>
-        <h2 className="text-lg font-semibold text-navy">How to improve your GEO</h2>
+        <h2 className="text-lg font-semibold text-navy">How to improve</h2>
         <p className="mt-1 text-sm text-muted">
           {record.planSource === "llm" ? "Copy revised by the configured language model." : "Ordered from the findings above."}
         </p>

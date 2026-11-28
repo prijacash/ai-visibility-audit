@@ -38,7 +38,7 @@ export function SearchTrendChart({ trend }: { trend: SearchTrend | null }) {
 
   return (
     <section id="where-search" className="mx-auto max-w-6xl px-4 py-12" aria-labelledby="search-trend-title">
-      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal">Where search is going</p>
+      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal">And search is changing</p>
       <h2 id="search-trend-title" className="display mt-2 max-w-3xl text-3xl text-navy sm:text-4xl">
         {trend.title}
       </h2>

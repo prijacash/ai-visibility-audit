@@ -86,7 +86,7 @@ export async function buildPdf(record: AuditRecord): Promise<Uint8Array> {
     `${record.input.category} · ${record.input.city}`,
     { size: 12, color: MUTED, gap: 8 },
   );
-  cursor = drawParagraph(doc, bold, cursor, `AI Visibility Score: ${record.score.overall} / 100`, {
+  cursor = drawParagraph(doc, bold, cursor, `Local SEO score: ${record.local.sections.overall} / 100`, {
     size: 16,
     color: TEAL,
     gap: 6,
@@ -112,7 +112,7 @@ export async function buildPdf(record: AuditRecord): Promise<Uint8Array> {
     cursor = drawParagraph(doc, font, cursor, gap.detail, { gap: 6 });
   }
 
-  cursor = drawParagraph(doc, bold, cursor, "How to improve your GEO", { size: 14, color: NAVY, gap: 6 });
+  cursor = drawParagraph(doc, bold, cursor, "How to improve", { size: 14, color: NAVY, gap: 6 });
   record.fixes.forEach((fix, index) => {
     cursor = drawParagraph(doc, bold, cursor, `${index + 1}. ${fix.title} (${fix.impact} impact, ${fix.effort} effort)`, {
       gap: 2,

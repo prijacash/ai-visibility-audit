@@ -7,13 +7,15 @@ import { fulfillOrder } from "@/lib/billing/fulfill";
 import { getEmailMode } from "@/lib/config";
 import { renderReportEmail } from "@/lib/email/message";
 import { headers } from "next/headers";
+import { verifyAuditToken } from "@/lib/billing/token";
+import { findOrder } from "@/lib/store/orders";
 
 export default async function ReportPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ token?: string; session_id?: string }>;
+  searchParams: Promise<{ token?: string; session_id?: string; spy?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -62,7 +64,14 @@ export default async function ReportPage({
 
   return (
     <main>
-      <ReportView record={record} email={email} emailMode={emailMode} token={token} sessionId={sessionId} />
+      <ReportView
+        record={record}
+        email={email}
+        emailMode={emailMode}
+        token={token}
+        sessionId={sessionId}
+        spyUnlocked={verifyAuditToken(`${id}:spy`, query.spy) || Boolean(sessionId && findOrder(sessionId)?.spy)}
+      />
     </main>
   );
 }

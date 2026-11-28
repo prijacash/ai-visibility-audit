@@ -33,6 +33,7 @@ export async function POST(request: Request) {
       sessionId: parsed.data.sessionId,
       utm: paid.utm,
       reportUrl: `${origin}/report/${paid.auditId}`,
+      spy: paid.spy,
     });
     return NextResponse.json({
       id: result.record.id,

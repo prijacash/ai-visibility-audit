@@ -38,6 +38,7 @@ export async function POST(request: Request) {
         sessionId: session.id,
         utm: paid.utm,
         reportUrl: `${requestOrigin(request)}/report/${paid.auditId}`,
+        spy: paid.spy,
       });
     }
   }

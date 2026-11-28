@@ -13,12 +13,14 @@ export function AuditScreen({
   initial,
   cancelled,
   prices,
+  spyPrices,
   checkout,
 }: {
   id: string;
   initial: AuditOffer | null;
   cancelled: boolean;
   prices: Record<PriceVariant, string>;
+  spyPrices: Record<PriceVariant, string>;
   checkout: AuditOffer["checkout"];
 }) {
   const stored = useStoredResult(id);
@@ -65,9 +67,9 @@ export function AuditScreen({
         </p>
       ) : null}
       <header className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-        <ScoreRing score={offer.score.overall} />
+        <ScoreRing score={offer.localScore} />
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-teal">AI Visibility Score</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-teal">Local SEO score</p>
           <h1 className="display mt-1 text-4xl text-navy">{offer.input.businessName}</h1>
           <p className="mt-1 text-sm text-muted">
             {offer.input.category} · {offer.input.city}
@@ -88,16 +90,25 @@ export function AuditScreen({
         </p>
       </details>
       <section>
-        <h2 className="text-lg font-semibold text-navy">What ChatGPT did</h2>
+        <h2 className="text-lg font-semibold text-navy">Bonus: what ChatGPT says</h2>
         <div className="mt-3">
           <EngineList engines={offer.engines} />
         </div>
       </section>
       <section>
-        <h2 className="text-lg font-semibold text-navy">Start with these two GEO fixes</h2>
+        <h2 className="text-lg font-semibold text-navy">Start with these two fixes</h2>
         <div className="mt-3">
           <FixList fixes={offer.topFixes} />
         </div>
+      </section>
+      <section className="rounded-3xl border border-line bg-white p-5">
+        <p className="text-sm font-semibold uppercase tracking-wide text-teal">Add-on</p>
+        <h2 className="mt-1 text-lg font-semibold text-navy">Competitor Spy Report · {spyPrices[chosen]}</h2>
+        <p className="mt-2 text-sm text-navy">{offer.spyTeaser}</p>
+        <p className="mt-3 rounded-xl bg-sand px-3 py-6 text-sm text-muted blur-sm select-none" aria-hidden="true">
+          Review velocity, service pages, schema, FAQ, and whether ChatGPT names each competitor.
+        </p>
+        <p className="mt-3 text-sm text-muted">One competitor insight is free. The side-by-side is a separate add-on at checkout.</p>
       </section>
       <Paywall offer={offer} />
     </div>

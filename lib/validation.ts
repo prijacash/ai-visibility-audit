@@ -84,6 +84,7 @@ export const checkoutSchema = z.object({
   input: inputSchema,
   variant: z.enum(["a", "b"]),
   utm: utmSchema,
+  spy: z.boolean().optional(),
 });
 
 export const reportAccessSchema = z.object({
@@ -96,7 +97,7 @@ export const reportAccessSchema = z.object({
 });
 
 export const analyticsSchema = z.object({
-  name: z.enum(["variant_assigned", "free_audit_completed", "checkout_started", "purchase_completed"]),
+  name: z.enum(["variant_assigned", "free_audit_completed", "checkout_started", "purchase_completed", "spy_purchased"]),
   variant: z.enum(["a", "b"]).nullable().optional(),
   category: z.string().trim().max(60).nullable().optional(),
   utm: utmSchema,

@@ -5,7 +5,21 @@ export type NapExpectation = {
   businessName: string;
   phone?: string;
   address?: string;
+  category?: string;
+  city?: string;
+  pageUrl?: string;
 };
+
+const BUILDER_HOSTS = [
+  "wixsite.com",
+  "squarespace.com",
+  "godaddysites.com",
+  "webflow.io",
+  "weebly.com",
+  "myshopify.com",
+  "wordpress.com",
+  "carrd.co",
+];
 
 function visibleText(html: string): string {
   return html
@@ -110,7 +124,78 @@ export function auditHtml(html: string, expected: NapExpectation): WebsiteCheck[
   } else if (!phoneOk) napDetail = "No phone number was found in the page text.";
   else if (!addressOk) napDetail = "The expected street or city was not found next to the business name.";
 
+  const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/\s+/g, " ").trim() ?? "";
+  const meta = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i)?.[1]?.trim()
+    ?? html.match(/<meta[^>]*content=["']([^"']*)["'][^>]*name=["']description["']/i)?.[1]?.trim()
+    ?? "";
+  const h1 = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() ?? "";
+  const city = expected.city?.split(",")[0]?.trim().toLowerCase() ?? "";
+  const category = expected.category?.trim().toLowerCase() ?? "";
+  const mentionsServiceCity = Boolean(city && category && text.toLowerCase().includes(city) && text.toLowerCase().includes(category));
+  const serviceLinks = html.match(/href=["'][^"']*(service|repair|install)/gi) ?? [];
+  let host = "";
+  try {
+    host = expected.pageUrl ? new URL(expected.pageUrl).hostname.replace(/^www\./, "") : "";
+  } catch {
+    host = "";
+  }
+  const builder = BUILDER_HOSTS.some((suffix) => host.endsWith(suffix));
+  const https = expected.pageUrl ? expected.pageUrl.startsWith("https://") : true;
+  const viewport = /<meta[^>]*name=["']viewport["']/i.test(html);
+
   return [
+    {
+      id: "title",
+      label: "Title tag",
+      passed: title.length >= 10 && title.length <= 65,
+      detail: title ? `Title: “${title.slice(0, 80)}”.` : "No title tag was found.",
+    },
+    {
+      id: "meta_description",
+      label: "Meta description",
+      passed: meta.length >= 40 && meta.length <= 170,
+      detail: meta ? "A meta description is present." : "No meta description was found.",
+    },
+    {
+      id: "h1",
+      label: "H1",
+      passed: h1.length > 0,
+      detail: h1 ? `H1: “${h1.slice(0, 80)}”.` : "No H1 was found.",
+    },
+    {
+      id: "service_city",
+      label: "Service and city on the page",
+      passed: !category || !city || mentionsServiceCity,
+      detail: mentionsServiceCity
+        ? "The page text includes both the service and the city."
+        : "The page text does not mention the service and the city together.",
+    },
+    {
+      id: "service_pages",
+      label: "Dedicated service links",
+      passed: serviceLinks.length >= 1,
+      detail: serviceLinks.length
+        ? `${serviceLinks.length} link${serviceLinks.length === 1 ? "" : "s"} look like service pages.`
+        : "No link to a service, repair, or install page was found.",
+    },
+    {
+      id: "https",
+      label: "HTTPS",
+      passed: https,
+      detail: https ? "The URL uses HTTPS." : "The URL does not use HTTPS.",
+    },
+    {
+      id: "custom_domain",
+      label: "Custom domain",
+      passed: !builder,
+      detail: builder ? `The host ${host} is a website-builder subdomain.` : "The host is not a known builder subdomain.",
+    },
+    {
+      id: "viewport",
+      label: "Mobile viewport",
+      passed: viewport,
+      detail: viewport ? "A viewport meta tag is present." : "No viewport meta tag was found.",
+    },
     {
       id: "faq",
       label: "FAQ content",
