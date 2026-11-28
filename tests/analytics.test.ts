@@ -28,8 +28,21 @@ test("conversion rows group niche, price variant, and source", () => {
   assert.equal(dentist?.variant, "b");
 });
 
-test("the search trend stays hidden until sourced figures are added", () => {
-  assert.equal(searchTrend, null);
+test("the search chart lists only weekly-user points that have a source link", () => {
+  assert.ok(searchTrend);
+  assert.deepEqual(
+    searchTrend.points.map((point) => point.weeklyUsersMillions),
+    [100, 200, 300, 400, 700, 800, 1200],
+  );
+  assert.equal(
+    searchTrend.points.some((point) => [500, 900, 1000].includes(point.weeklyUsersMillions)),
+    false,
+  );
+  for (const point of searchTrend.points) {
+    assert.match(point.source.href, /^https:\/\//);
+  }
+  assert.equal(searchTrend.stats.length, 2);
+  assert.match(searchTrend.stats[1].text, /Google still handles most searches/);
 });
 
 test("the prompt cap stays inside the cost ceiling", () => {

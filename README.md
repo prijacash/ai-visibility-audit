@@ -32,7 +32,7 @@ Open [http://localhost:3000](http://localhost:3000). You do not need `.env.local
 
 Harbor & Pine HVAC is the weak sample (score 32). ChatGPT names other Irvine HVAC shops for "best HVAC in Irvine" and does not name Harbor & Pine. Mesa Bright Dental is the strong sample. Northline Family Law sits in between. A name that is not one of those three still completes the flow, labeled as a generated illustration.
 
-The landing page includes a "What you get" section built from that Harbor & Pine sample: the score, the ChatGPT answer, what's missing, and how to improve GEO. The "Where search is going" chart stays hidden until `lib/content/search-trend.ts` is given sourced figures. Do not put placeholder shares there.
+The landing page includes a "What you get" section built from that Harbor & Pine sample: the score, the ChatGPT answer, what's missing, and how to improve GEO. "Where search is going" plots ChatGPT weekly users only, from published figures in `lib/content/search-trend.ts`. Google is a separate note, not a second line on that chart.
 
 Price variant A or B ($49 or $79 by default) is chosen once per browser and stored in `localStorage` and a cookie. The customer sees one price. The variant is recorded with the audit.
 
