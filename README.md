@@ -1,8 +1,10 @@
 # AI Visibility Audit
 
-A self-serve check for local businesses: when someone asks an AI assistant for a service in their city, does it recommend you, or the business down the street?
+A self-serve check for local businesses: when someone asks ChatGPT for a service in their city, does it recommend you, or the business down the street?
 
-The free result is an AI Visibility Score, a line for ChatGPT, Perplexity, Gemini, Google AI Overviews, and Grok, and the first two fixes. The paid report adds every prompt, a website audit, Google Business and Yelp, the rest of the fix plan, a PDF, and an email.
+Launch uses ChatGPT only. The free result is an AI Visibility Score, the prompts ChatGPT was asked, whether you were named, your rank, the competitors, and the first two fixes. The paid report adds cited sources, what is missing, how to improve your GEO, a website audit, Google Business and Yelp, a PDF, and an email.
+
+Perplexity, Gemini, Google AI Overviews, and Grok stay in the codebase behind `ENABLED_ENGINES`. They are not shown until that flag lists them.
 
 **Demo mode is the default.** With no API keys the site runs on three fictional businesses and a generated illustration for any other name. Nothing is fetched from a live engine and nothing is charged. Sample businesses use `.example` websites and `555` phone numbers. They are not real companies.
 
@@ -28,7 +30,9 @@ Open [http://localhost:3000](http://localhost:3000). You do not need `.env.local
 3. Checkout is simulated when `STRIPE_SECRET_KEY` is unset. No card is collected. The full report, PDF, and email preview open immediately.
 4. Add `?utm_source=meta` (or any source) on the landing page. After an audit, `/insights` groups free audits and purchases by category, price variant, and source.
 
-Harbor & Pine is the weak sample: assistants name other HVAC shops. Mesa Bright Dental is the strong sample. Northline Family Law sits in between. A name that is not one of those three still completes the flow, labeled as a generated illustration rather than a prepared sample.
+Harbor & Pine HVAC is the weak sample (score 32). ChatGPT names other Irvine HVAC shops for "best HVAC in Irvine" and does not name Harbor & Pine. Mesa Bright Dental is the strong sample. Northline Family Law sits in between. A name that is not one of those three still completes the flow, labeled as a generated illustration.
+
+The landing page includes a "What you get" section built from that Harbor & Pine sample: the score, the ChatGPT answer, what's missing, and how to improve GEO. The "Where search is going" chart stays hidden until `lib/content/search-trend.ts` is given sourced figures. Do not put placeholder shares there.
 
 Price variant A or B ($49 or $79 by default) is chosen once per browser and stored in `localStorage` and a cookie. The customer sees one price. The variant is recorded with the audit.
 
@@ -40,7 +44,7 @@ flowchart TD
   form --> audit["POST /api/audit"]
   audit --> agent[Visibility agent]
   agent --> queries[Write local prompts]
-  queries --> engines[Query each engine adapter]
+  queries --> chatgpt[Ask ChatGPT with web search]
   engines --> parse[Parse mentions and competitors]
   parse --> score[Score unbranded prompts]
   score --> free[Free result and top two fixes]
@@ -61,16 +65,18 @@ The agent is a fixed sequence, not an open-ended loop. Each external system sits
 
 | Step | Live behavior | Demo behavior |
 | --- | --- | --- |
-| Prompts | Templates on the free pass. On the paid pass, a JSON model call when a gateway or OpenAI key exists, otherwise the same templates. | Five templates, including one branded review prompt. |
-| Engines | Only adapters whose keys are set. A missing key is "not checked", not a fake answer. | Prepared or generated answers for all five engines. |
+| Prompts | Up to four unbranded templates (`best`, `who should I call`, `top rated`, `emergency`). The paid pass can add one branded review prompt if the cap allows. | The same templates, filled from the sample. |
+| ChatGPT | OpenAI Responses API with the `web_search` tool. Model defaults to `gpt-4.1-mini` (`OPENAI_MODEL`). The business name is not in the prompt. | Prepared answers for the enabled engines only. Default is ChatGPT. |
 | Parse | Shared parser. Numbered lists produce a rank. Prose can count as an unranked mention. | Same parser, so the sample score is computed, not typed in. |
 | Website | Fetch public HTML, on-page checks, PageSpeed Insights. | Fixture findings. |
 | Listings | SerpApi or Outscraper, chosen by env. | Fixture profiles. |
 | Plan | Heuristic list. On the paid pass a model may rewrite the sentences, not the ids. | Heuristic only. |
 
-Google AI Overviews have no first-party API in this app. The adapter reads SerpApi's `ai_overview` field. Outscraper is implemented for listings. Swapping either vendor means a new function that returns the same `EngineAnswer` or `ListingProfile`.
+Other engine adapters remain in `lib/engines/adapters.ts`. Set `ENABLED_ENGINES=chatgpt,perplexity` (and the matching key) to turn one back on. Google AI Overviews still read SerpApi's `ai_overview` field. Outscraper remains a listing adapter.
 
-The business name is not added to the engine prompt. Doing that would make the model mention the business because it was asked to.
+The business name is not added to the ChatGPT prompt. Doing that would make the model mention the business because it was asked.
+
+A free audit is about four web-search calls. At roughly $0.01 per search plus gpt-4.1-mini tokens, that is about **$0.05 per free audit** and about **$0.07** if the paid pass adds the branded prompt. `MAX_PROMPTS_PER_AUDIT` (default 5) and `MAX_AUDIT_COST_USD` (default $0.15) stop a run from going past that estimate. The cap is local. It is not an OpenAI budget. If ChatGPT fails, the audit returns an error and does not pretend the score is zero. `AUDIT_RATE_LIMIT` defaults to 8 audits per IP per 10 minutes.
 
 ## How the score works
 
@@ -78,15 +84,18 @@ Branded prompts such as "{business} reviews" are reported and then left out of t
 
 Of the remaining answers:
 
-- **Mention rate** (50%): share of answers that name the business.
-- **Position quality** (30%): average of the named ranks. 1st is 100, 2nd is 75, 3rd is 55, 4th is 40, 5th or worse is 25. An unranked mention scores 40.
-- **Engine coverage** (20%): share of engines that returned an answer and named the business at least once.
+With ChatGPT alone:
 
-A failed call is omitted. It is not treated as "not mentioned". If every call fails, the score is 0 and marked insufficient.
+- **Mention rate** (55%): share of unbranded answers that name the business.
+- **Position quality** (45%): average of the named ranks. 1st is 100, 2nd is 75, 3rd is 55, 4th is 40, 5th or worse is 25. An unranked mention scores 40.
+
+When more than one engine is enabled, the weights return to mention rate 50%, position quality 30%, and engine coverage 20%.
+
+A failed call is omitted. It is not treated as "not mentioned". If ChatGPT returns nothing, the page shows an error instead of a score.
 
 ## Demo mode and live mode
 
-`AUDIT_MODE` overrides the switch. When it is unset, the app is in demo mode until at least one engine key is present (`OPENAI_API_KEY`, `PERPLEXITY_API_KEY`, `GEMINI_API_KEY`, `XAI_API_KEY`, or `SERPAPI_KEY` for AI Overviews). A Vercel OIDC token does not turn live mode on, so a keyless deploy stays free.
+`AUDIT_MODE` overrides the switch. When it is unset, the app stays in demo mode until an **enabled** engine has its key. For launch that is `OPENAI_API_KEY`. A Perplexity or Gemini key does not turn live mode on while `ENABLED_ENGINES` is `chatgpt`. A Vercel OIDC token does not turn live mode on, so a keyless deploy stays free.
 
 Live mode never fills a missing engine with sample text. Demo mode never calls an engine, PageSpeed, a listing vendor, Stripe, or an email API.
 
@@ -106,13 +115,18 @@ npm run dev
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `AUDIT_MODE` | No | `demo` or `live`. Default is demo until an engine key exists. |
+| `AUDIT_MODE` | Live | `live` once `OPENAI_API_KEY` is set. Leave unset for the keyless demo. |
+| `OPENAI_API_KEY` | Live | The only model key launch needs. |
+| `OPENAI_MODEL` | No | Responses API model. Default `gpt-4.1-mini`. |
+| `ENABLED_ENGINES` | No | Default `chatgpt`. Add other ids later to show those adapters. |
+| `MAX_PROMPTS_PER_AUDIT` | No | Default `5`. |
+| `MAX_AUDIT_COST_USD` | No | Default `0.15`. Local cap using the estimate above. |
+| `AUDIT_RATE_LIMIT` | No | Default `8` audits per IP per window. |
+| `AUDIT_RATE_WINDOW_MS` | No | Default `600000` (10 minutes). |
 | `AUDIT_SIGNING_SECRET` | No | Signs simulated-checkout links. Demo uses a public fallback. |
 | `NEXT_PUBLIC_APP_URL` | No | Origin for Stripe return URLs. Falls back to the request host. |
-| `AI_GATEWAY_API_KEY` | No | Paid-pass prompt writer and plan copy, live mode only. |
+| `AI_GATEWAY_API_KEY` | No | Optional plan-copy rewrite on the paid pass. |
 | `AI_MODEL` | No | Gateway model id. Default `openai/gpt-5.4-mini`. |
-| `OPENAI_API_KEY` | No | ChatGPT adapter, and the plan writer when no gateway key is set. |
-| `OPENAI_MODEL` | No | Direct OpenAI model. Default `gpt-4o-mini`. |
 | `PERPLEXITY_API_KEY` | No | Perplexity adapter. |
 | `PERPLEXITY_MODEL` | No | Default `sonar`. |
 | `GEMINI_API_KEY` | No | Gemini adapter. |
@@ -150,9 +164,13 @@ The tests do not call external APIs. They run the demo agent, the mention parser
 
 The app is a standard Next.js App Router project. Demo mode needs no environment variables and no database.
 
-1. Import the repository. Framework preset: Next.js.
-2. Deploy. The landing page, the three sample audits, simulated checkout, the PDF, and the email preview all work.
-3. When you are ready for live data, set the keys you want and redeploy. Leave `AUDIT_MODE` unset, or set it to `live`.
+1. Import the repository. Framework preset: Next.js. Deploy once with no variables so demo mode is up.
+2. In the Vercel project, open **Settings → Environment Variables**.
+3. Add `OPENAI_API_KEY` for Production (and Preview, if you want live answers there). Paste the secret key. Do not commit it.
+4. Add `OPENAI_MODEL` = `gpt-4.1-mini` if you want that default written down. The code already uses it when the variable is empty.
+5. Add `AUDIT_MODE` = `live`.
+6. Redeploy. ChatGPT audits then use the Responses API with web search. Stripe and Resend stay optional until you set `STRIPE_SECRET_KEY` (test key only) and `RESEND_API_KEY` plus `EMAIL_FROM`.
+7. To go back to the free sample, remove `AUDIT_MODE` or set it to `demo`, and redeploy.
 4. Point Stripe's webhook at `/api/webhooks/stripe` and set `STRIPE_WEBHOOK_SECRET`. The success page also confirms the Checkout session, so a missing webhook still delivers the report. Both paths share an idempotency key.
 
 Orders and the ad-test log are stored in process memory and, when the disk allows, under `/tmp`. Serverless instances do not share `/tmp`. That is enough for a demo and for a single Node server. It is not enough for a real customer list. See what is stubbed below.
@@ -183,7 +201,7 @@ Events do not store the email address.
 
 **One score, computed in code.** The model does not invent the number. The weights live in `lib/score/visibility.ts` and are printed on the result page.
 
-**Adapters instead of a single SDK.** ChatGPT, Perplexity, Gemini, Grok, and AI Overviews do not share a response shape. Each file posts HTTP and returns text plus citations. The plan writer can use the Vercel AI Gateway or OpenAI, still through one JSON call.
+**ChatGPT first, adapters kept.** Launch calls the OpenAI Responses API with web search. The other engines stay behind `ENABLED_ENGINES` and are not rendered until that list includes them. Each adapter still returns text plus citations.
 
 **Free and paid are the same agent at two depths.** The free pass returns the score, per-engine lines, and two fixes. The paid pass adds the website, the listings, the branded prompt, and the rest of the plan. In demo mode both depths are local and instant. The free page still withholds the detail so the paywall is real.
 

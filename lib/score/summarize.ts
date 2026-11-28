@@ -74,10 +74,20 @@ export function buildVerdict(options: {
   overall: number;
   insufficient: boolean;
   leader: string | null;
+  channel?: string;
 }): string {
   const { businessName, city, category, overall, insufficient, leader } = options;
+  const channel = options.channel ?? "ChatGPT";
   if (insufficient) {
-    return "Not enough engine answers came back to score this business.";
+    return `${channel} did not return enough answers to score this business.`;
+  }
+  if (channel === "ChatGPT") {
+    if (overall >= 75) return `${businessName} shows up in most ChatGPT answers for ${city}.`;
+    if (overall >= 45 && leader) {
+      return `ChatGPT sometimes names ${businessName} in ${city}. ${leader} is still ahead where you are missing.`;
+    }
+    if (leader) return `ChatGPT rarely recommends ${businessName} in ${city}. ${leader} is named instead.`;
+    return `ChatGPT is not naming ${businessName} for ${category} searches in ${city}.`;
   }
   if (overall >= 75) {
     return `${businessName} shows up in most of these AI answers for ${city}.`;

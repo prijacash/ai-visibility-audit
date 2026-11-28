@@ -25,7 +25,11 @@ const empty: AuditInput = {
   yelpUrl: "",
 };
 
-export function AuditForm() {
+export function AuditForm({
+  onDraftChange,
+}: {
+  onDraftChange?: (draft: { category: string; city: string }) => void;
+}) {
   const router = useRouter();
   const [input, setInput] = useState<AuditInput>(empty);
   const variant = useVariant();
@@ -46,8 +50,15 @@ export function AuditForm() {
     }
   }, []);
 
+  function update(partial: Partial<AuditInput>) {
+    const next = { ...input, ...partial };
+    setInput(next);
+    onDraftChange?.({ category: next.category, city: next.city });
+  }
+
   function applySample(sample: SampleChoice) {
     setInput(sample.input);
+    onDraftChange?.({ category: sample.input.category, city: sample.input.city });
     setError(null);
   }
 
@@ -81,7 +92,7 @@ export function AuditForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-3xl border border-line bg-white p-5 shadow-[0_20px_50px_rgb(11_31_58_/_8%)] sm:p-6">
+    <form id="audit-form" onSubmit={onSubmit} className="rounded-3xl border border-line bg-white p-5 shadow-[0_20px_50px_rgb(11_31_58_/_8%)] sm:p-6">
       <div className="flex flex-wrap gap-2">
         {SAMPLE_CHOICES.map((sample) => (
           <button
@@ -98,10 +109,10 @@ export function AuditForm() {
         The three samples are fictional businesses with prepared answers. Any other name still runs, labeled as a generated illustration.
       </p>
       <div className="mt-5 grid gap-4">
-        <Field label="Business name" value={input.businessName} onChange={(businessName) => setInput({ ...input, businessName })} autoComplete="organization" />
+        <Field label="Business name" value={input.businessName} onChange={(businessName) => update({ businessName })} autoComplete="organization" />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="City or area" value={input.city} onChange={(city) => setInput({ ...input, city })} autoComplete="address-level2" />
-          <Field label="Category" value={input.category} onChange={(category) => setInput({ ...input, category })} placeholder="HVAC, dentist, family law" />
+          <Field label="City or area" value={input.city} onChange={(city) => update({ city })} autoComplete="address-level2" />
+          <Field label="Category" value={input.category} onChange={(category) => update({ category })} placeholder="HVAC, dentist, family law" />
         </div>
         <Field label="Website" value={input.websiteUrl} onChange={(websiteUrl) => setInput({ ...input, websiteUrl })} placeholder="https://" inputMode="url" />
         <Field label="Google Business URL" optional value={input.googleBusinessUrl ?? ""} onChange={(googleBusinessUrl) => setInput({ ...input, googleBusinessUrl })} inputMode="url" />
@@ -114,7 +125,7 @@ export function AuditForm() {
         disabled={pending || !variant}
         className="mt-5 w-full rounded-xl bg-teal px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-bright disabled:cursor-wait disabled:opacity-70"
       >
-        {pending ? "Checking answer engines…" : "See my AI visibility score"}
+        {pending ? "Asking ChatGPT…" : "See if ChatGPT recommends me"}
       </button>
       <p className="mt-3 text-center text-xs text-muted">Free score, no account. The full report is a separate checkout.</p>
     </form>

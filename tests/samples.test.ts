@@ -16,9 +16,16 @@ test("prepared samples stay in a useful score order and the free view hides the 
   assert.ok(northline.score.overall < mesa.score.overall);
   assert.ok(mesa.score.overall >= 75);
   assert.equal(harbor.dataLabel, "prepared-sample");
-  assert.equal(harbor.engines.length, 5);
-  assert.equal(harbor.fixes[0]?.id, "citation-gap");
-  assert.equal(harbor.fixes[1]?.id, "engine-chatgpt");
+  assert.equal(harbor.score.overall, 32);
+  assert.deepEqual(
+    harbor.engines.map((engine) => engine.engine),
+    ["chatgpt"],
+  );
+  assert.equal(harbor.fixes[0]?.id, "service-city");
+  assert.ok(harbor.gaps.some((gap) => gap.id === "schema"));
+  assert.ok(harbor.gaps.some((gap) => gap.id === "faq"));
+  const best = harbor.mentions.find((mention) => mention.queryId === "best" && mention.engine === "chatgpt");
+  assert.equal(best?.mentioned, false);
 
   const free = toFreeAudit(harbor);
   assert.equal(free.topFixes.length, 2);

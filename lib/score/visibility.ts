@@ -7,6 +7,17 @@ export const SCORE_WEIGHTS = {
   engineCoverage: 0.2,
 } as const;
 
+/** One engine has no coverage to compare, so the weight moves onto mentions and rank. */
+export const SINGLE_ENGINE_WEIGHTS = {
+  mentionRate: 0.55,
+  positionQuality: 0.45,
+  engineCoverage: 0,
+} as const;
+
+export function weightsFor(enginesAttempted: number) {
+  return enginesAttempted <= 1 ? SINGLE_ENGINE_WEIGHTS : SCORE_WEIGHTS;
+}
+
 /** Ranked #1 is 100. An unranked mention scores like a 4th-place list slot. */
 export function positionPoints(position: number | null): number {
   if (position == null) return 40;
@@ -43,13 +54,14 @@ export function scoreVisibility(
   const enginesMentioned = new Set(hits.map((mention) => mention.engine)).size;
   const engineCoverage = enginesAnswered === 0 ? 0 : enginesMentioned / enginesAnswered;
   const insufficient = enginesAnswered === 0;
+  const weights = weightsFor(attempted.length);
   const overall = insufficient
     ? 0
     : clamp(
         Math.round(
-          mentionRate * 100 * SCORE_WEIGHTS.mentionRate +
-            positionQuality * SCORE_WEIGHTS.positionQuality +
-            engineCoverage * 100 * SCORE_WEIGHTS.engineCoverage,
+          mentionRate * 100 * weights.mentionRate +
+            positionQuality * weights.positionQuality +
+            engineCoverage * 100 * weights.engineCoverage,
         ),
         0,
         100,
@@ -66,6 +78,6 @@ export function scoreVisibility(
     enginesMentioned,
     enginesAttempted: attempted.length,
     insufficient,
-    weights: { ...SCORE_WEIGHTS },
+    weights: { ...weights },
   };
 }

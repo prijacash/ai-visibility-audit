@@ -1,6 +1,6 @@
 import { DownloadPdf } from "@/components/download-pdf";
 import { EngineList } from "@/components/engine-list";
-import { FixList } from "@/components/fix-list";
+import { GapList, GeoActionList } from "@/components/geo-brief";
 import { ScoreRing } from "@/components/score-ring";
 import { getSubscriptionStub } from "@/lib/billing/subscription";
 import { dataLabelCopy } from "@/lib/present";
@@ -45,9 +45,29 @@ export function ReportView({
       </header>
 
       <section>
-        <h2 className="text-lg font-semibold text-navy">Engines</h2>
+        <h2 className="text-lg font-semibold text-navy">
+          {record.engines.length === 1 && record.engines[0]?.engine === "chatgpt" ? "ChatGPT" : "Engines"}
+        </h2>
         <div className="mt-3">
           <EngineList engines={record.engines} />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold text-alert">What&apos;s missing</h2>
+        <p className="mt-1 text-sm text-muted">Gaps drawn from the ChatGPT answers, the website, and the public profiles.</p>
+        <div className="mt-3">
+          <GapList gaps={record.gaps} />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold text-navy">How to improve your GEO</h2>
+        <p className="mt-1 text-sm text-muted">
+          {record.planSource === "llm" ? "Copy revised by the configured language model." : "Ordered from the findings above."}
+        </p>
+        <div className="mt-3">
+          <GeoActionList actions={record.fixes} />
         </div>
       </section>
 
@@ -73,16 +93,6 @@ export function ReportView({
           </div>
         </section>
       ) : null}
-
-      <section>
-        <h2 className="text-lg font-semibold text-navy">Fix plan</h2>
-        <p className="mt-1 text-sm text-muted">
-          {record.planSource === "llm" ? "Copy revised by the configured language model." : "Ordered by the heuristic planner."}
-        </p>
-        <div className="mt-3">
-          <FixList fixes={record.fixes} />
-        </div>
-      </section>
 
       {record.website ? (
         <section>

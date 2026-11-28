@@ -98,12 +98,30 @@ export async function buildPdf(record: AuditRecord): Promise<Uint8Array> {
       doc,
       font,
       cursor,
-      "Sample data. This report was not retrieved from live AI engines.",
+      "Sample data. This report was not retrieved from ChatGPT.",
       { size: 10, color: MUTED, gap: 10 },
     );
   }
 
-  cursor = drawParagraph(doc, bold, cursor, "Engines", { size: 14, color: NAVY, gap: 6 });
+  cursor = drawParagraph(doc, bold, cursor, "What's missing", { size: 14, color: NAVY, gap: 6 });
+  if (record.gaps.length === 0) {
+    cursor = drawParagraph(doc, font, cursor, "No structural gaps were confirmed in this audit.", { gap: 6 });
+  }
+  for (const gap of record.gaps) {
+    cursor = drawParagraph(doc, bold, cursor, gap.title, { size: 11, color: rgb(0.62, 0.07, 0.22), gap: 2 });
+    cursor = drawParagraph(doc, font, cursor, gap.detail, { gap: 6 });
+  }
+
+  cursor = drawParagraph(doc, bold, cursor, "How to improve your GEO", { size: 14, color: NAVY, gap: 6 });
+  record.fixes.forEach((fix, index) => {
+    cursor = drawParagraph(doc, bold, cursor, `${index + 1}. ${fix.title} (${fix.impact} impact, ${fix.effort} effort)`, {
+      gap: 2,
+    });
+    cursor = drawParagraph(doc, font, cursor, fix.why, { gap: 2 });
+    cursor = drawParagraph(doc, font, cursor, `Do this: ${fix.action}`, { gap: 8 });
+  });
+
+  cursor = drawParagraph(doc, bold, cursor, "ChatGPT", { size: 14, color: NAVY, gap: 6 });
   for (const engine of record.engines) {
     const position =
       engine.status === "mentioned"
@@ -122,17 +140,6 @@ export async function buildPdf(record: AuditRecord): Promise<Uint8Array> {
       { gap: 4 },
     );
   }
-
-  cursor = drawParagraph(doc, bold, { ...cursor, y: cursor.y - 6 }, "Prioritized fixes", {
-    size: 14,
-    color: NAVY,
-    gap: 6,
-  });
-  record.fixes.forEach((fix, index) => {
-    cursor = drawParagraph(doc, bold, cursor, `${index + 1}. ${fix.title}`, { gap: 2 });
-    cursor = drawParagraph(doc, font, cursor, fix.why, { gap: 2 });
-    cursor = drawParagraph(doc, font, cursor, `Do this: ${fix.action}`, { gap: 8 });
-  });
 
   if (record.website) {
     cursor = drawParagraph(doc, bold, cursor, "Website", { size: 14, color: NAVY, gap: 6 });

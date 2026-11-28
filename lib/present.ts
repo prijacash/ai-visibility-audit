@@ -13,6 +13,7 @@ export function toFreeAudit(record: AuditRecord): FreeAudit {
     engines: record.engines,
     topFixes: record.fixes.slice(0, 2),
     steps: record.steps,
+    failure: record.failure,
     locked: {
       fixCount: Math.max(0, record.fixes.length - 2),
       queryCount: record.queries.filter((query) => !query.branded).length,
@@ -24,7 +25,7 @@ export function toFreeAudit(record: AuditRecord): FreeAudit {
 
 export function dataLabelCopy(record: Pick<AuditRecord, "dataLabel" | "input">): string | null {
   if (record.dataLabel === "prepared-sample") {
-    return `${record.input.businessName} is a fictional business. These answers, scores, and listings were written for the demo. They were not retrieved from ChatGPT, Perplexity, Gemini, Google AI Overviews, or Grok.`;
+    return `${record.input.businessName} is a fictional business. These ChatGPT answers, scores, and listings were written for the demo. They were not retrieved from ChatGPT.`;
   }
   if (record.dataLabel === "generated-sample") {
     return "This name is not one of the three prepared samples, and no live engine was queried. The result is a fictional illustration so the demo still completes.";

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { loadOffer, saveOffer } from "@/lib/client-storage";
@@ -60,9 +61,9 @@ export function Paywall({ offer }: { offer: AuditOffer }) {
           <p className="text-sm text-teal-bright">Full report</p>
           <p className="display mt-1 text-4xl">{offer.price}</p>
           <ul className="mt-4 grid gap-1 text-sm text-white/80">
-            <li>Every prompt, engine, and competitor</li>
-            <li>Website, Google Business, and Yelp findings</li>
-            <li>The full fix plan, a PDF, and an email copy</li>
+            <li>Every ChatGPT prompt, competitor, and cited source</li>
+            <li>What&apos;s missing, and how to improve your GEO</li>
+            <li>Website, Google Business, Yelp, a PDF, and an email copy</li>
           </ul>
         </div>
         <button
@@ -74,6 +75,11 @@ export function Paywall({ offer }: { offer: AuditOffer }) {
           {pending ? "Starting checkout…" : `Get the full report for ${offer.price}`}
         </button>
       </div>
+      <p className="px-5 pb-5 text-sm">
+        <Link href="/#what-you-get" className="text-teal-bright underline-offset-4 hover:underline">
+          See a sample report
+        </Link>
+      </p>
       {error ? <p className="px-5 pb-5 text-sm text-white">{error}</p> : null}
     </section>
   );

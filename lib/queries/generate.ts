@@ -1,5 +1,6 @@
 import { shouldGenerateQueriesWithLlm, getLlmConfig } from "@/lib/config";
 import { completeJson } from "@/lib/ai/complete";
+import { promptsAllowed } from "@/lib/engines/budget";
 import type { AuditInput, AuditQuery } from "@/lib/types";
 
 const INTENTS: AuditQuery["intent"][] = ["best", "near_me", "hire", "emergency", "reviews"];
@@ -15,16 +16,16 @@ export function heuristicQueries(input: AuditInput): AuditQuery[] {
       text: `best ${category} in ${city}`,
     },
     {
-      id: "near",
-      intent: "near_me",
-      branded: false,
-      text: `${category} near ${city}`,
-    },
-    {
       id: "hire",
       intent: "hire",
       branded: false,
-      text: `who should I hire for ${category} in ${city}`,
+      text: `who should I call for ${category} near ${city}`,
+    },
+    {
+      id: "top",
+      intent: "best",
+      branded: false,
+      text: `top rated ${category} ${city}`,
     },
     {
       id: "emergency",
@@ -42,13 +43,25 @@ export function heuristicQueries(input: AuditInput): AuditQuery[] {
   return templates;
 }
 
+/** Free audits stay on unbranded prompts. The paid pass may add one branded prompt if the cap allows. */
+export function selectQueries(queries: AuditQuery[], depth: "free" | "full"): AuditQuery[] {
+  const cap = promptsAllowed();
+  const unbranded = queries.filter((query) => !query.branded);
+  const branded = queries.filter((query) => query.branded);
+  if (depth === "free") return unbranded.slice(0, Math.min(4, cap));
+  const localCount = Math.max(1, Math.min(unbranded.length, cap - (branded.length > 0 && cap > 1 ? 1 : 0)));
+  const local = unbranded.slice(0, localCount);
+  const extra = branded.slice(0, Math.max(0, cap - local.length));
+  return [...local, ...extra];
+}
+
 export async function generateQueries(
   input: AuditInput,
   depth: "free" | "full",
 ): Promise<{ queries: AuditQuery[]; source: string }> {
   const fallback = heuristicQueries(input);
-  const limit = depth === "full" ? fallback.length : 4;
-  const selected = fallback.slice(0, limit);
+  const selected = selectQueries(fallback, depth);
+  const limit = selected.length;
 
   // The free pass stays on templates so the first result does not wait on a model.
   if (depth === "free" || !shouldGenerateQueriesWithLlm()) {

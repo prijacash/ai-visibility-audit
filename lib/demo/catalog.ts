@@ -9,6 +9,7 @@ export type DemoProfile = {
   competitors: { name: string; blurb: string }[];
   businessBlurb: string;
   grid: AnswerGrid;
+  citations: Partial<Record<string, string[]>>;
   website: WebsiteAudit;
   listings: ListingProfile[];
 };
@@ -32,24 +33,24 @@ function checks(partial: Record<WebsiteCheck["id"], { passed: boolean; detail: s
 
 const harborGrid: AnswerGrid = {
   best: { chatgpt: "omit", perplexity: 4, gemini: "omit", google_aio: "omit", grok: 5 },
-  near: { chatgpt: "omit", perplexity: "omit", gemini: 3, google_aio: "omit", grok: "omit" },
   hire: { chatgpt: "omit", perplexity: "omit", gemini: "omit", google_aio: "omit", grok: "omit" },
+  top: { chatgpt: 4, perplexity: 3, gemini: "omit", google_aio: "omit", grok: "omit" },
   emergency: { chatgpt: "omit", perplexity: "omit", gemini: "omit", google_aio: "omit", grok: "omit" },
   brand: { chatgpt: 1, perplexity: 1, gemini: 1, google_aio: 1, grok: 1 },
 };
 
 const mesaGrid: AnswerGrid = {
   best: { chatgpt: 1, perplexity: 1, gemini: 2, google_aio: 1, grok: 2 },
-  near: { chatgpt: 1, perplexity: 2, gemini: 1, google_aio: 1, grok: 1 },
   hire: { chatgpt: 2, perplexity: 1, gemini: 1, google_aio: 2, grok: 3 },
-  emergency: { chatgpt: 2, perplexity: 1, gemini: 2, google_aio: "omit", grok: "omit" },
+  top: { chatgpt: 1, perplexity: 1, gemini: 1, google_aio: 1, grok: 2 },
+  emergency: { chatgpt: "omit", perplexity: 1, gemini: 2, google_aio: "omit", grok: "omit" },
   brand: { chatgpt: 1, perplexity: 1, gemini: 1, google_aio: 1, grok: 1 },
 };
 
 const northlineGrid: AnswerGrid = {
   best: { chatgpt: 3, perplexity: 2, gemini: 1, google_aio: 2, grok: "omit" },
-  near: { chatgpt: "omit", perplexity: 4, gemini: 2, google_aio: 4, grok: "omit" },
   hire: { chatgpt: "omit", perplexity: "omit", gemini: 3, google_aio: "omit", grok: "omit" },
+  top: { chatgpt: 2, perplexity: 4, gemini: 2, google_aio: 4, grok: "omit" },
   emergency: { chatgpt: "omit", perplexity: 5, gemini: 3, google_aio: "omit", grok: "omit" },
   brand: { chatgpt: 1, perplexity: 1, gemini: 1, google_aio: 1, grok: 1 },
 };
@@ -77,6 +78,13 @@ export const DEMO_PROFILES: DemoProfile[] = [
       { name: "Summit Air Group", blurb: "leans commercial, with thin residential detail." },
     ],
     grid: harborGrid,
+    citations: {
+      best: [
+        "https://www.yelp.com/search?find_desc=HVAC&find_loc=Irvine",
+        "https://www.bbb.org/us/ca/irvine",
+        "https://irvine-home.example/best-hvac",
+      ],
+    },
     website: {
       source: "demo",
       url: "https://harborpinehvac.example",
@@ -143,6 +151,9 @@ export const DEMO_PROFILES: DemoProfile[] = [
       { name: "Desert Peak Dental", blurb: "emergency visits, shorter review history." },
     ],
     grid: mesaGrid,
+    citations: {
+      best: ["https://www.yelp.com/search?find_desc=dentist&find_loc=Scottsdale"],
+    },
     website: {
       source: "demo",
       url: "https://mesabrightdental.example",
@@ -205,6 +216,9 @@ export const DEMO_PROFILES: DemoProfile[] = [
       { name: "Capitol Family Counsel", blurb: "downtown practice with fewer recent mentions." },
     ],
     grid: northlineGrid,
+    citations: {
+      best: ["https://www.yelp.com/search?find_desc=family+law&find_loc=Austin"],
+    },
     website: {
       source: "demo",
       url: "https://northlinefamilylaw.example",

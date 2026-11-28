@@ -1,5 +1,5 @@
-import { engineKeys, readEnv } from "@/lib/config";
-import { readAiOverview, readChatCompletion, readGemini } from "@/lib/engines/read";
+import { enabledEngines, engineKeys, readEnv } from "@/lib/config";
+import { readAiOverview, readChatCompletion, readGemini, readOpenAiResponse } from "@/lib/engines/read";
 import { fetchJson } from "@/lib/http";
 import { ENGINE_LABELS, type EngineId } from "@/lib/types";
 
@@ -50,13 +50,23 @@ function chatgptAdapter(): EngineAdapter {
     id: "chatgpt",
     label: ENGINE_LABELS.chatgpt,
     configured: () => Boolean(engineKeys().openai),
-    ask: (query) =>
-      openAiCompatible({
-        url: "https://api.openai.com/v1/chat/completions",
-        apiKey: engineKeys().openai ?? "",
-        model: readEnv("OPENAI_MODEL") ?? "gpt-4o-mini",
-        query,
-      }),
+    ask: async (query) => {
+      const tool = readEnv("OPENAI_WEB_SEARCH_TOOL") ?? "web_search";
+      const payload = await fetchJson("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${engineKeys().openai ?? ""}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          model: readEnv("OPENAI_MODEL") ?? "gpt-4.1-mini",
+          tools: [{ type: tool }],
+          instructions: SYSTEM,
+          input: query,
+        }),
+      });
+      return readOpenAiResponse(payload);
+    },
   };
 }
 
@@ -138,11 +148,12 @@ function googleAioAdapter(): EngineAdapter {
 }
 
 export function liveAdapters(): EngineAdapter[] {
+  const enabled = new Set(enabledEngines());
   return [
     chatgptAdapter(),
     perplexityAdapter(),
     geminiAdapter(),
     googleAioAdapter(),
     grokAdapter(),
-  ];
+  ].filter((adapter) => enabled.has(adapter.id));
 }
