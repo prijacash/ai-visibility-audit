@@ -10,12 +10,6 @@ export function Paywall({ offer }: { offer: AuditOffer }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const lockedFixes = offer.locked.fixCount;
-  const website =
-    offer.locked.websiteIssueCount == null
-      ? "the website audit"
-      : `${offer.locked.websiteIssueCount} failed website check${offer.locked.websiteIssueCount === 1 ? "" : "s"}`;
-
   async function checkout() {
     setPending(true);
     setError(null);
@@ -52,19 +46,19 @@ export function Paywall({ offer }: { offer: AuditOffer }) {
   return (
     <section className="overflow-hidden rounded-3xl bg-navy text-white">
       <div className="border-b border-white/10 px-5 py-4 text-sm text-white/75">
-        Locked: prompt-by-prompt excerpts, {website}
-        {offer.locked.listingsIncluded ? ", Google Business and Yelp" : ""}
-        {lockedFixes > 0 ? `, and ${lockedFixes} more fix${lockedFixes === 1 ? "" : "es"}` : ""}.
+        Locked: why each problem hurts you, and the step-by-step fix list.
       </div>
       <div className="grid gap-4 px-5 py-6 sm:grid-cols-[1fr_auto] sm:items-end">
         <div>
-          <p className="text-sm text-teal-bright">Full report</p>
+          <p className="text-sm text-teal-bright">Full Audit</p>
           <p className="display mt-1 text-4xl">{offer.price}</p>
           <ul className="mt-4 grid gap-1 text-sm text-white/80">
-            <li>Google rank, reviews, site health, and listing mismatches</li>
-            <li>What&apos;s missing, and how to improve</li>
-            <li>A ChatGPT bonus, a PDF, and an email copy</li>
+            <li>Every finding across Google rank, reviews, website, listings and ChatGPT</li>
+            <li>Why each problem hurts you</li>
+            <li>Step-by-step fix list in priority order</li>
+            <li>Downloadable PDF report</li>
           </ul>
+          <p className="mt-3 text-sm text-white/70">Competitor Spy is an add-on on the next step, not part of the free score.</p>
         </div>
         <button
           type="button"
@@ -72,7 +66,7 @@ export function Paywall({ offer }: { offer: AuditOffer }) {
           disabled={pending}
           className="rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white hover:bg-teal-bright disabled:opacity-70"
         >
-          {pending ? "Starting checkout…" : `Get the full report for ${offer.price}`}
+          {pending ? "Starting checkout…" : `Unlock the Full Audit for ${offer.price}`}
         </button>
       </div>
       <p className="px-5 pb-5 text-sm">

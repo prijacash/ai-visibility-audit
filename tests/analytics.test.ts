@@ -3,7 +3,7 @@ import test from "node:test";
 import { searchTrend } from "@/lib/content/search-trend";
 import { promptsAllowed, ESTIMATED_USD_PER_PROMPT } from "@/lib/engines/budget";
 import { summarizeEvents } from "@/lib/analytics/summary";
-import { DEFAULT_PRICE_A_CENTS, DEFAULT_PRICE_B_CENTS, formatUsd, priceCents } from "@/lib/billing/prices";
+import { auditPriceCents, DEFAULT_AUDIT_PRICE_CENTS, formatUsd, priceCents, spyPriceCents } from "@/lib/billing/prices";
 import type { AnalyticsEvent } from "@/lib/types";
 
 test("conversion rows group niche, price variant, and source", () => {
@@ -53,13 +53,16 @@ test("the prompt cap stays inside the cost ceiling", () => {
   assert.ok(ESTIMATED_USD_PER_PROMPT < 0.02);
 });
 
-test("default prices are $49 and $79", () => {
-  delete process.env.PRICE_A_CENTS;
-  delete process.env.PRICE_B_CENTS;
-  assert.equal(priceCents("a"), DEFAULT_PRICE_A_CENTS);
-  assert.equal(priceCents("b"), DEFAULT_PRICE_B_CENTS);
+test("the full audit defaults to $49 and the spy add-on defaults to $29", () => {
+  delete process.env.AUDIT_PRICE_CENTS;
+  delete process.env.SPY_PRICE_A_CENTS;
+  delete process.env.SPY_PRICE_B_CENTS;
+  assert.equal(auditPriceCents(), DEFAULT_AUDIT_PRICE_CENTS);
+  assert.equal(priceCents("a"), 4900);
+  assert.equal(priceCents("b"), 4900);
+  assert.equal(spyPriceCents("a"), 2900);
   assert.equal(formatUsd(4900), "$49");
-  assert.equal(formatUsd(7900), "$79");
+  assert.equal(formatUsd(auditPriceCents() + spyPriceCents("a")), "$78");
 });
 
 function event(

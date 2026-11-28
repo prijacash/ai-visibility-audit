@@ -11,6 +11,7 @@ export function CheckoutPanel({
   checkout,
   prices,
   spyPrices,
+  totals,
   stripeNote,
 }: {
   id: string;
@@ -18,6 +19,7 @@ export function CheckoutPanel({
   checkout: "stripe" | "simulated";
   prices: Record<PriceVariant, string>;
   spyPrices: Record<PriceVariant, string>;
+  totals: Record<PriceVariant, string>;
   stripeNote: string | null;
 }) {
   const router = useRouter();
@@ -37,6 +39,8 @@ export function CheckoutPanel({
   }
 
   const price = prices[details.variant];
+  const spyPrice = spyPrices[details.variant];
+  const total = spy ? totals[details.variant] : price;
 
   async function pay() {
     if (!details) return;
@@ -74,22 +78,34 @@ export function CheckoutPanel({
   return (
     <div className="mx-auto max-w-lg px-4 py-10">
       <p className="text-sm font-semibold uppercase tracking-wide text-teal">Checkout</p>
-      <h1 className="display mt-2 text-4xl text-navy">Full local SEO report</h1>
+      <h1 className="display mt-2 text-4xl text-navy">Full Audit</h1>
       <div className="mt-6 rounded-3xl border border-line bg-white p-5">
         <p className="text-sm text-muted">{details.input.businessName}</p>
         <p className="mt-1 text-sm text-muted">
           {details.input.category} · {details.input.city}
         </p>
-        <p className="display mt-4 text-4xl text-navy">{price}</p>
         <p className="mt-2 text-sm text-muted">Report email: {details.input.email}</p>
-        <ul className="mt-4 grid gap-1 text-sm text-ink">
-          <li>Google rank, reviews, site health, and listings</li>
-          <li>What is missing, and how to improve</li>
-          <li>ChatGPT bonus and a PDF</li>
+        <ul className="mt-4 grid gap-2 text-sm text-ink">
+          <li className="flex justify-between gap-4">
+            <span>Full Audit</span>
+            <span className="font-semibold text-navy">{price}</span>
+          </li>
+          {spy ? (
+            <li className="flex justify-between gap-4">
+              <span>Competitor Spy</span>
+              <span className="font-semibold text-navy">{spyPrice}</span>
+            </li>
+          ) : null}
+          <li className="flex justify-between gap-4 border-t border-line pt-2">
+            <span className="font-semibold text-navy">Total</span>
+            <span className="font-semibold text-navy">{total}</span>
+          </li>
         </ul>
         <label className="mt-4 flex items-start gap-3 text-sm text-navy">
           <input type="checkbox" className="mt-1" checked={spy} onChange={(event) => setSpy(event.target.checked)} />
-          <span>Add the Competitor Spy Report for {spyPrices[details.variant]}. Side-by-side gaps for the top 3 competitors.</span>
+          <span>
+            Add Competitor Spy for {spyPrice}. Your top 3 local competitors side by side, the They have / You don&apos;t table, and Steal these moves. Spy is only sold with the Full Audit.
+          </span>
         </label>
         {stripeNote ? <p className="mt-4 text-sm text-alert">{stripeNote}</p> : null}
         <p className="mt-4 text-sm leading-6 text-muted">
@@ -103,7 +119,7 @@ export function CheckoutPanel({
           disabled={pending}
           className="mt-5 w-full rounded-xl bg-teal px-4 py-3 text-sm font-semibold text-white hover:bg-teal-bright disabled:opacity-70"
         >
-          {pending ? "Working…" : checkout === "stripe" ? `Continue to Stripe · ${price}` : `Finish test checkout · ${price}`}
+          {pending ? "Working…" : checkout === "stripe" ? `Continue to Stripe · ${total}` : `Finish test checkout · ${total}`}
         </button>
         {error ? <p className="mt-3 text-sm text-alert">{error}</p> : null}
       </div>

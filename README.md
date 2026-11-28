@@ -4,7 +4,7 @@ A local SEO audit for a small business: Google rank, reviews versus competitors,
 
 Suggested repo description: Local SEO audit for small businesses: Google rank, reviews, site health, listings, plus what ChatGPT says.
 
-The free result is a weighted local SEO score and the first two fixes. The paid report adds every section, what is missing, how to improve, a PDF, and an email. A Competitor Spy Report is a separate add-on.
+The free result is an SEO score out of 100, Google rank for the main search, and the top 3 problems by name. The $49 Full Audit explains each finding and lists the fixes, with a PDF. Competitor Spy is a $29 add-on at checkout ($78 total) and is not sold on its own.
 
 Perplexity, Gemini, Google AI Overviews, and Grok stay in the codebase behind `ENABLED_ENGINES`. They are not shown until that flag lists them.
 
@@ -142,7 +142,8 @@ npm run dev
 | `STRIPE_SECRET_KEY` | No | Test secret key only (`sk_test_`). |
 | `STRIPE_WEBHOOK_SECRET` | No | Verifies `checkout.session.completed`. |
 | `STRIPE_PRICE_ID_A` / `STRIPE_PRICE_ID_B` | No | Hosted Price IDs. Otherwise Checkout uses inline `price_data`. |
-| `PRICE_A_CENTS` / `PRICE_B_CENTS` | No | Defaults `4900` and `7900`. |
+| `AUDIT_PRICE_CENTS` | No | Full Audit price. Default `4900` ($49). |
+| `SPY_PRICE_A_CENTS` / `SPY_PRICE_B_CENTS` | No | Spy add-on. Defaults `2900` and `3900`. Sold only with the Full Audit. |
 | `EMAIL_PROVIDER` | No | `resend` or `preview`. |
 | `RESEND_API_KEY` | No | Sends the PDF email. |
 | `EMAIL_FROM` | No | Required before Resend is used. |
@@ -194,7 +195,7 @@ Events do not store the email address.
 
 ## What is stubbed
 
-- **Monthly re-audit.** `lib/billing/subscription.ts` describes a Stripe subscription, a history of scores, and a cron. The report shows the offer with the button disabled. `STRIPE_SUBSCRIPTION_PRICE_ID` is reserved and unused.
+- **Monthly re-audit.** Not offered. `lib/billing/subscription.ts` is an unused stub. There is no $199 call tier.
 - **Durable storage.** Orders, idempotency, and analytics need a database before more than one instance can be trusted. The interface is the small store in `lib/store/orders.ts` and `lib/analytics/log.ts`.
 - **Listing vendor choice.** SerpApi and Outscraper both normalize to `ListingProfile`. Outscraper's Yelp path should be checked against their current docs before it is treated as production.
 - **Plan copy.** The ordered fixes are deterministic. A model may rewrite wording on the paid live pass and cannot add a fix id the heuristic did not produce.

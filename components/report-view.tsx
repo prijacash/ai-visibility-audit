@@ -3,7 +3,6 @@ import { EngineList } from "@/components/engine-list";
 import { GapList, GeoActionList } from "@/components/geo-brief";
 import { ScoreRing } from "@/components/score-ring";
 import { SpyReport } from "@/components/spy-report";
-import { getSubscriptionStub } from "@/lib/billing/subscription";
 import { dataLabelCopy } from "@/lib/present";
 import { ENGINE_LABELS, type AuditRecord, type EmailPreview } from "@/lib/types";
 
@@ -25,7 +24,6 @@ export function ReportView({
   spyVariant?: "a" | "b";
 }) {
   const banner = dataLabelCopy(record);
-  const subscription = getSubscriptionStub();
   const branded = record.queries.filter((query) => query.branded);
   const local = record.queries.filter((query) => !query.branded);
 
@@ -194,15 +192,6 @@ export function ReportView({
             </li>
           ))}
         </ol>
-      </section>
-
-      <section className="rounded-3xl border border-dashed border-line bg-white px-5 py-5">
-        <h2 className="text-lg font-semibold text-navy">Monthly tracking</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">{subscription.pitch}</p>
-        <p className="mt-3 text-sm text-navy">Not available yet. The subscription hooks are stubbed in the codebase.</p>
-        <button type="button" disabled className="mt-4 cursor-not-allowed rounded-xl bg-sand px-4 py-2 text-sm font-semibold text-muted">
-          Monthly tracking is not available yet
-        </button>
       </section>
 
       <section>

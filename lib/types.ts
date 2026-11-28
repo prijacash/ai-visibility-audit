@@ -196,20 +196,25 @@ export type AuditRecord = {
   planSource: "heuristic" | "llm";
 };
 
+export type MainRank = {
+  query: string;
+  searchPosition: number | null;
+  mapsPosition: number | null;
+  leaders: string[];
+};
+
 export type FreeAudit = {
   id: string;
   createdAt: string;
   mode: "demo" | "live";
   dataLabel: DataLabel;
   input: AuditInput;
-  score: ScoreBreakdown;
   verdict: string;
-  engines: EngineSummary[];
-  topFixes: Fix[];
   steps: AgentStep[];
   failure: string | null;
   localScore: number;
-  spyTeaser: string;
+  mainRank: MainRank | null;
+  problemTitles: string[];
   locked: {
     fixCount: number;
     queryCount: number;

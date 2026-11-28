@@ -1,7 +1,6 @@
 import type { PriceVariant } from "@/lib/types";
 
-export const DEFAULT_PRICE_A_CENTS = 4900;
-export const DEFAULT_PRICE_B_CENTS = 7900;
+export const DEFAULT_AUDIT_PRICE_CENTS = 4900;
 
 function readCents(name: string, fallback: number): number {
   const raw = process.env[name]?.trim();
@@ -11,10 +10,16 @@ function readCents(name: string, fallback: number): number {
   return parsed;
 }
 
+export function auditPriceCents(): number {
+  return readCents("AUDIT_PRICE_CENTS", DEFAULT_AUDIT_PRICE_CENTS);
+}
+
 export function priceCents(variant: PriceVariant): number {
-  return variant === "a"
-    ? readCents("PRICE_A_CENTS", DEFAULT_PRICE_A_CENTS)
-    : readCents("PRICE_B_CENTS", DEFAULT_PRICE_B_CENTS);
+  const published: Record<PriceVariant, number> = {
+    a: auditPriceCents(),
+    b: auditPriceCents(),
+  };
+  return published[variant];
 }
 
 export function formatUsd(cents: number): string {

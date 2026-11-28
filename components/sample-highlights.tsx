@@ -13,9 +13,9 @@ export function SampleHighlights({ record }: { record: AuditRecord }) {
 
   return (
     <section id="what-you-get" className="mx-auto max-w-6xl px-4 py-12">
-      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal">What you get</p>
+      <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal">Example business</p>
       <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <h2 className="display max-w-xl text-3xl text-navy sm:text-4xl">Sample report (example business)</h2>
+        <h2 className="display max-w-xl text-3xl text-navy sm:text-4xl">See a sample report</h2>
         <p className="text-sm text-muted">
           {record.input.businessName} · {record.input.city} · fictional
         </p>
@@ -75,7 +75,7 @@ export function SampleHighlights({ record }: { record: AuditRecord }) {
       </div>
       <div className="mt-6">
         <a href="#audit-form" className="inline-flex rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white hover:bg-teal-bright">
-          Check my business free
+          Check my score
         </a>
       </div>
     </section>
