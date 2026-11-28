@@ -26,13 +26,14 @@ test("prepared samples stay in a useful score order and the free view hides the 
   assert.equal(best?.mentioned, false);
 
   const free = toFreeAudit(harbor);
-  assert.equal(free.topFixes.length, 2);
+  assert.equal(free.problemTitles.length, 3);
+  assert.equal(free.problemTitles.some((title) => /why|fix|step/i.test(title) && title.length > 80), false);
+  assert.equal("gaps" in free, false);
+  assert.equal("fixes" in free, false);
   assert.equal("answers" in free, false);
-  assert.equal("mentions" in free, false);
-  assert.ok((free.locked.websiteIssueCount ?? 0) > 0);
+  assert.ok(free.mainRank);
+  assert.match(free.mainRank.query, /HVAC/);
   assert.equal(free.localScore, harbor.local.sections.overall);
-  assert.match(free.spyTeaser, /CoolBreeze Air/);
-  assert.match(free.verdict, /CoolBreeze Air/);
 });
 
 test("an unknown name is a generated sample, not a live lookup", async () => {

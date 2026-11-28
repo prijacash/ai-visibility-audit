@@ -1,26 +1,26 @@
 "use client";
 
-import { EngineList } from "@/components/engine-list";
-import { FixList } from "@/components/fix-list";
 import { Paywall } from "@/components/paywall";
 import { ScoreRing } from "@/components/score-ring";
 import { useStoredResult, useVariant } from "@/lib/client-storage";
-import { dataLabelCopy, percent, type AuditOffer } from "@/lib/present";
+import { dataLabelCopy, type AuditOffer } from "@/lib/present";
 import type { PriceVariant } from "@/lib/types";
+
+function place(position: number | null): string {
+  return position == null ? "not in the top results" : `#${position}`;
+}
 
 export function AuditScreen({
   id,
   initial,
   cancelled,
   prices,
-  spyPrices,
   checkout,
 }: {
   id: string;
   initial: AuditOffer | null;
   cancelled: boolean;
   prices: Record<PriceVariant, string>;
-  spyPrices: Record<PriceVariant, string>;
   checkout: AuditOffer["checkout"];
 }) {
   const stored = useStoredResult(id);
@@ -43,12 +43,13 @@ export function AuditScreen({
   }
 
   const banner = dataLabelCopy(offer);
-  const weight = (value: number) => `${Math.round(value * 100)}%`;
+  const titles = offer.problemTitles ?? [];
+  const rank = offer.mainRank ?? null;
 
   if (offer.failure) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <h1 className="display text-3xl text-navy">ChatGPT did not finish this audit</h1>
+        <h1 className="display text-3xl text-navy">This audit did not finish</h1>
         <p className="mt-3 max-w-xl rounded-2xl border border-alert/30 bg-alert-bg px-4 py-3 text-sm leading-6 text-alert">
           {offer.failure}
         </p>
@@ -69,46 +70,46 @@ export function AuditScreen({
       <header className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
         <ScoreRing score={offer.localScore} />
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-teal">Local SEO score</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-teal">SEO score</p>
           <h1 className="display mt-1 text-4xl text-navy">{offer.input.businessName}</h1>
           <p className="mt-1 text-sm text-muted">
             {offer.input.category} · {offer.input.city}
           </p>
-          <p className="mt-3 text-lg leading-7 text-ink">{offer.verdict}</p>
         </div>
       </header>
-      <details className="rounded-2xl border border-line bg-white px-4 py-3 text-sm text-muted">
-        <summary className="cursor-pointer font-medium text-navy">How this score is calculated</summary>
-        <p className="mt-2 leading-6">
-          Unbranded ChatGPT prompts only. Mention rate {percent(offer.score.mentionRate)} (weight{" "}
-          {weight(offer.score.weights.mentionRate)}), average position quality {Math.round(offer.score.positionQuality)}{" "}
-          (weight {weight(offer.score.weights.positionQuality)})
-          {offer.score.weights.engineCoverage > 0
-            ? `, and the share of engines that named you ${percent(offer.score.engineCoverage)} (weight ${weight(offer.score.weights.engineCoverage)})`
-            : ""}
-          . {offer.score.mentioned} of {offer.score.considered} answers named the business.
-        </p>
-      </details>
-      <section>
-        <h2 className="text-lg font-semibold text-navy">Bonus: what ChatGPT says</h2>
-        <div className="mt-3">
-          <EngineList engines={offer.engines} />
-        </div>
-      </section>
-      <section>
-        <h2 className="text-lg font-semibold text-navy">Start with these two fixes</h2>
-        <div className="mt-3">
-          <FixList fixes={offer.topFixes} />
-        </div>
+      <section className="rounded-3xl border border-line bg-white p-5">
+        <h2 className="text-lg font-semibold text-navy">Where you rank on Google</h2>
+        {rank ? (
+          <>
+            <p className="mt-2 font-medium text-navy">{rank.query}</p>
+            <p className="mt-2 text-sm text-ink">
+              Google Search {place(rank.searchPosition)} · Maps {place(rank.mapsPosition)}
+            </p>
+            {rank.leaders.length > 0 ? <p className="mt-2 text-sm text-alert">Ahead of you: {rank.leaders.join(", ")}</p> : null}
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-muted">Google rank was not returned for this check.</p>
+        )}
       </section>
       <section className="rounded-3xl border border-line bg-white p-5">
-        <p className="text-sm font-semibold uppercase tracking-wide text-teal">Add-on</p>
-        <h2 className="mt-1 text-lg font-semibold text-navy">Competitor Spy Report · {spyPrices[chosen]}</h2>
-        <p className="mt-2 text-sm text-navy">{offer.spyTeaser}</p>
-        <p className="mt-3 rounded-xl bg-sand px-3 py-6 text-sm text-muted blur-sm select-none" aria-hidden="true">
-          Review velocity, service pages, schema, FAQ, and whether ChatGPT names each competitor.
-        </p>
-        <p className="mt-3 text-sm text-muted">One competitor insight is free. The side-by-side is a separate add-on at checkout.</p>
+        <h2 className="text-lg font-semibold text-navy">Your top 3 problems</h2>
+        <p className="mt-1 text-sm text-muted">Named here. The reason and the fix are in the Full Audit.</p>
+        <ol className="mt-4 grid gap-2">
+          {titles.map((title, index) => (
+            <li key={title} className="rounded-2xl border border-line px-4 py-3 text-sm font-semibold text-navy">
+              {index + 1}. {title}
+            </li>
+          ))}
+        </ol>
+        <div className="relative mt-4 overflow-hidden rounded-2xl border border-line">
+          <div className="pointer-events-none select-none space-y-2 p-4 blur-sm" aria-hidden="true">
+            <p className="text-sm font-semibold text-navy">Why this hurts you</p>
+            <p className="text-sm text-muted">The explanation of the first problem, and the steps to fix it, stay in the Full Audit.</p>
+            <p className="text-sm font-semibold text-navy">Step-by-step fix</p>
+            <p className="text-sm text-muted">Priority, impact, and the exact change to make on the site and the Google profile.</p>
+          </div>
+          <p className="border-t border-line px-4 py-3 text-sm text-navy">Locked. The Full Audit explains each problem and lists the fixes in order.</p>
+        </div>
       </section>
       <Paywall offer={offer} />
     </div>
