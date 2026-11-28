@@ -9,6 +9,7 @@ export type SavedOrder = {
   input: AuditInput;
   variant: PriceVariant;
   utm?: Utm;
+  spy?: boolean;
 };
 
 const memory = new Map<string, SavedOrder>();

@@ -17,13 +17,11 @@ test("prepared samples stay in a useful score order and the free view hides the 
   assert.ok(mesa.score.overall >= 75);
   assert.equal(harbor.dataLabel, "prepared-sample");
   assert.equal(harbor.score.overall, 32);
-  assert.deepEqual(
-    harbor.engines.map((engine) => engine.engine),
-    ["chatgpt"],
-  );
-  assert.equal(harbor.fixes[0]?.id, "service-city");
-  assert.ok(harbor.gaps.some((gap) => gap.id === "schema"));
-  assert.ok(harbor.gaps.some((gap) => gap.id === "faq"));
+  assert.ok(harbor.local.sections.overall < northline.local.sections.overall);
+  assert.ok(northline.local.sections.overall < mesa.local.sections.overall);
+  assert.equal(harbor.local.spy.competitors.length, 3);
+  assert.match(harbor.verdict, /Google/);
+  assert.equal(harbor.fixes[0]?.id, "map-pack");
   const best = harbor.mentions.find((mention) => mention.queryId === "best" && mention.engine === "chatgpt");
   assert.equal(best?.mentioned, false);
 
@@ -32,6 +30,8 @@ test("prepared samples stay in a useful score order and the free view hides the 
   assert.equal("answers" in free, false);
   assert.equal("mentions" in free, false);
   assert.ok((free.locked.websiteIssueCount ?? 0) > 0);
+  assert.equal(free.localScore, harbor.local.sections.overall);
+  assert.match(free.spyTeaser, /CoolBreeze Air/);
   assert.match(free.verdict, /CoolBreeze Air/);
 });
 

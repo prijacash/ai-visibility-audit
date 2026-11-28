@@ -30,7 +30,7 @@ export function engineKeys(): EngineKeySet {
     perplexity: readEnv("PERPLEXITY_API_KEY"),
     gemini: readEnv("GEMINI_API_KEY"),
     xai: readEnv("XAI_API_KEY"),
-    serpapi: readEnv("SERPAPI_KEY"),
+    serpapi: readEnv("SERPAPI_API_KEY") ?? readEnv("SERPAPI_KEY"),
     outscraper: readEnv("OUTSCRAPER_API_KEY"),
     pagespeed: readEnv("PAGESPEED_API_KEY"),
   };
@@ -73,7 +73,7 @@ export function getMode(): AppMode {
   const forced = readEnv("AUDIT_MODE");
   if (forced === "live") return "live";
   if (forced === "demo") return "demo";
-  return configuredEngineIds().length > 0 ? "live" : "demo";
+  return Boolean(engineKeys().serpapi) || configuredEngineIds().length > 0 ? "live" : "demo";
 }
 
 export type StripeKeyStatus = "missing" | "test" | "refused-live" | "unrecognized";

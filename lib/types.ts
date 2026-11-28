@@ -1,3 +1,5 @@
+import type { LocalSeo } from "@/lib/seo/types";
+
 export const ENGINES = [
   "chatgpt",
   "perplexity",
@@ -125,7 +127,15 @@ export type WebsiteCheckId =
   | "schema_faq"
   | "nap"
   | "contact"
-  | "booking";
+  | "booking"
+  | "title"
+  | "meta_description"
+  | "h1"
+  | "service_city"
+  | "service_pages"
+  | "https"
+  | "custom_domain"
+  | "viewport";
 
 export type WebsiteCheck = {
   id: WebsiteCheckId;
@@ -176,6 +186,7 @@ export type AuditRecord = {
   engines: EngineSummary[];
   score: ScoreBreakdown;
   verdict: string;
+  local: LocalSeo;
   fixes: Fix[];
   gaps: Gap[];
   failure: string | null;
@@ -197,6 +208,8 @@ export type FreeAudit = {
   topFixes: Fix[];
   steps: AgentStep[];
   failure: string | null;
+  localScore: number;
+  spyTeaser: string;
   locked: {
     fixCount: number;
     queryCount: number;
@@ -209,7 +222,8 @@ export type AnalyticsEventName =
   | "variant_assigned"
   | "free_audit_completed"
   | "checkout_started"
-  | "purchase_completed";
+  | "purchase_completed"
+  | "spy_purchased";
 
 export type AnalyticsEvent = {
   id: string;
@@ -229,6 +243,7 @@ export type AnalyticsRow = {
   utmSource: string;
   freeAudits: number;
   purchases: number;
+  spyPurchases: number;
   conversionRate: number | null;
 };
 
@@ -238,6 +253,7 @@ export type AnalyticsSummary = {
     freeAudits: number;
     checkouts: number;
     purchases: number;
+    spyPurchases: number;
   };
   rows: AnalyticsRow[];
 };

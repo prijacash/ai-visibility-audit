@@ -125,7 +125,7 @@ export function AuditForm({
         disabled={pending || !variant}
         className="mt-5 w-full rounded-xl bg-teal px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-bright disabled:cursor-wait disabled:opacity-70"
       >
-        {pending ? "Asking ChatGPT…" : "See if ChatGPT recommends me"}
+        {pending ? "Checking Google and ChatGPT…" : "See my free local SEO score"}
       </button>
       <p className="mt-3 text-center text-xs text-muted">Free score, no account. The full report is a separate checkout.</p>
     </form>

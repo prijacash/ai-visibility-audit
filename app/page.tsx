@@ -20,7 +20,7 @@ export default function HomePage() {
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal-bright">Full report</p>
             <h2 className="display mt-2 text-3xl">One payment, after the free score</h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-white/80">
-              The free check shows your ChatGPT score and the first two fixes. The paid report adds every prompt, what is missing, how to improve your GEO, the website and profile audit, a PDF, and an email. Your price is assigned once for this browser.
+              The free check shows your local SEO score and the first two fixes. The paid report adds Google rank, reviews, site health, listing mismatches, a ChatGPT bonus, a PDF, and an email. Your price is assigned once for this browser.
             </p>
           </div>
           <a href="#audit-form" className="mt-6 inline-flex rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white hover:bg-teal-bright sm:mt-0">
@@ -46,9 +46,9 @@ export default function HomePage() {
 
       <section className="mx-auto grid max-w-6xl gap-4 px-4 pb-12 md:grid-cols-3">
         {[
-          ["1", "Ask like a customer", "The audit sends ChatGPT prompts such as “best HVAC in Irvine” and “who should I call near Irvine.” A branded review prompt is kept out of the score."],
-          ["2", "Read the answer", "ChatGPT is queried with web search. The parser records whether you were named, your rank, who else appeared, and which sources were cited."],
-          ["3", "Fix the gaps", "You get a score and two GEO fixes free. The paid report lists what is missing and the prioritized steps to show up."],
+          ["1", "See Google", "We check Google Search and the map pack for “best [category] in [city]” and the businesses that outrank you."],
+          ["2", "Compare the basics", "Reviews, mobile speed, and whether your name, address, and phone match on the site, Google, and Yelp."],
+          ["3", "ChatGPT bonus", "The same report shows whether ChatGPT names you. The score itself is the local SEO score."],
         ].map(([step, title, body]) => (
           <article key={step} className="rounded-3xl border border-line bg-white p-5">
             <p className="text-sm font-semibold text-teal">Step {step}</p>

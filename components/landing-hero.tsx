@@ -39,12 +39,12 @@ export function LandingHero() {
   return (
     <section className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,28rem)] lg:py-16">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal">ChatGPT visibility</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal">Local SEO audit</p>
         <h1 className="display mt-3 max-w-xl text-4xl leading-tight text-navy sm:text-5xl">
-          Are you showing up in ChatGPT search?
+          Are customers finding you on Google, or your competitors?
         </h1>
         <p className="mt-4 max-w-xl text-lg leading-8 text-navy" aria-live="polite">
-          When someone asks ChatGPT for the best{" "}
+          When someone searches for the best{" "}
           <span className={`text-teal transition-opacity duration-200 ${shown || personalized ? "opacity-100" : "opacity-0"}`}>
             {example.category}
           </span>{" "}
@@ -54,7 +54,9 @@ export function LandingHero() {
           </span>
           , do you show up?
         </p>
-        <p className="mt-4 max-w-xl text-lg leading-8 text-muted">Get your free AI visibility score in 60 seconds.</p>
+        <p className="mt-4 max-w-xl text-lg leading-8 text-muted">
+          Free local SEO score in 60 seconds, plus what ChatGPT says about you.
+        </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="#what-you-get" className="rounded-xl border border-navy px-4 py-3 text-sm font-semibold text-navy hover:bg-white">
             See a sample report

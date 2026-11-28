@@ -18,7 +18,7 @@ function escapeHtml(value: string): string {
 }
 
 export function renderReportEmail(record: AuditRecord, reportUrl?: string): EmailPreview {
-  const subject = `Your AI Visibility Audit for ${record.input.businessName}`;
+  const subject = `Your local SEO audit for ${record.input.businessName}`;
   const top = record.fixes.slice(0, 3);
   const sample =
     record.dataLabel === "live"

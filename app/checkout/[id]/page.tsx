@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { CheckoutPanel } from "@/components/checkout-panel";
-import { priceDisplay } from "@/lib/billing/prices";
+import { priceDisplay, spyPriceDisplay } from "@/lib/billing/prices";
 import { getCheckoutMode, stripeKeyStatus } from "@/lib/config";
 import { profileById } from "@/lib/demo/catalog";
 import type { PriceVariant } from "@/lib/types";
@@ -24,6 +24,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
         id={id}
         checkout={getCheckoutMode()}
         prices={{ a: priceDisplay("a"), b: priceDisplay("b") }}
+        spyPrices={{ a: spyPriceDisplay("a"), b: spyPriceDisplay("b") }}
         stripeNote={note}
         initial={
           profile

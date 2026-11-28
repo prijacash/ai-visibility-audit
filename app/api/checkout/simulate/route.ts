@@ -40,15 +40,18 @@ export async function POST(request: Request) {
 
   const sessionId = `sim_${randomUUID()}`;
   const origin = requestOrigin(request);
+  const spy = parsed.data.spy === true;
   await fulfillOrder({
     input: parsed.data.input,
     variant: parsed.data.variant,
     sessionId,
     utm,
     reportUrl: `${origin}/report/${id}`,
+    spy,
   });
 
+  const spyQuery = spy ? `&spy=${encodeURIComponent(signAudit(`${id}:spy`))}` : "";
   return NextResponse.json({
-    redirect: `/report/${id}?token=${encodeURIComponent(signAudit(id))}`,
+    redirect: `/report/${id}?token=${encodeURIComponent(signAudit(id))}${spyQuery}`,
   });
 }

@@ -61,9 +61,9 @@ export function Paywall({ offer }: { offer: AuditOffer }) {
           <p className="text-sm text-teal-bright">Full report</p>
           <p className="display mt-1 text-4xl">{offer.price}</p>
           <ul className="mt-4 grid gap-1 text-sm text-white/80">
-            <li>Every ChatGPT prompt, competitor, and cited source</li>
-            <li>What&apos;s missing, and how to improve your GEO</li>
-            <li>Website, Google Business, Yelp, a PDF, and an email copy</li>
+            <li>Google rank, reviews, site health, and listing mismatches</li>
+            <li>What&apos;s missing, and how to improve</li>
+            <li>A ChatGPT bonus, a PDF, and an email copy</li>
           </ul>
         </div>
         <button

@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { assertStripeTestKey } from "@/lib/config";
-import { priceCents, stripePriceId } from "@/lib/billing/prices";
+import { priceCents, spyPriceCents, stripePriceId } from "@/lib/billing/prices";
 import { auditIdFor } from "@/lib/ids";
 import type { AuditInput, PriceVariant, Utm } from "@/lib/types";
 
@@ -34,6 +34,7 @@ export async function createCheckoutSession(options: {
   variant: PriceVariant;
   origin: string;
   utm?: Utm;
+  spy?: boolean;
 }): Promise<{ id: string; url: string }> {
   const stripe = getStripe();
   const id = auditIdFor(options.input);
@@ -43,7 +44,7 @@ export async function createCheckoutSession(options: {
     customer_email: options.input.email,
     success_url: `${options.origin}/report/${id}?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${options.origin}/audit/${id}?checkout=cancel`,
-    metadata: metadata(options.input, options.variant, id, options.utm),
+    metadata: { ...metadata(options.input, options.variant, id, options.utm), spy: options.spy ? "1" : "0" },
     line_items: [
       price
         ? { price, quantity: 1 }
@@ -53,10 +54,22 @@ export async function createCheckoutSession(options: {
               currency: "usd",
               unit_amount: priceCents(options.variant),
               product_data: {
-                name: `AI Visibility Audit - ${options.input.businessName}`.slice(0, 120),
+                name: `Local SEO audit - ${options.input.businessName}`.slice(0, 120),
               },
             },
           },
+      ...(options.spy
+        ? [
+            {
+              quantity: 1,
+              price_data: {
+                currency: "usd",
+                unit_amount: spyPriceCents(options.variant),
+                product_data: { name: "Competitor Spy Report" },
+              },
+            },
+          ]
+        : []),
     ],
   });
   if (!session.url) throw new Error("Stripe did not return a checkout URL.");
@@ -68,6 +81,7 @@ export type PaidSession = {
   input: AuditInput;
   variant: PriceVariant;
   utm: Utm;
+  spy: boolean;
 };
 
 export function paidSessionFromMetadata(
@@ -84,6 +98,7 @@ export function paidSessionFromMetadata(
       medium: meta.utmMedium || undefined,
       campaign: meta.utmCampaign || undefined,
     },
+    spy: meta.spy === "1",
     input: {
       businessName: meta.businessName,
       city: meta.city ?? "",

@@ -2,12 +2,14 @@ import { completeJson } from "@/lib/ai/complete";
 import { enabledEngines, getLlmConfig, getMode, shouldRewritePlan } from "@/lib/config";
 import { answersForGrid, answersForProfile, generatedProfile } from "@/lib/demo/build";
 import { liveAdapters } from "@/lib/engines/adapters";
-import { buildGeoBrief, citationUrls } from "@/lib/geo/brief";
-import { missedUnbrandedQueries } from "@/lib/fixes/plan";
+import { loadLiveLocal } from "@/lib/seo/live";
+import { localPlan, localVerdict } from "@/lib/seo/plan";
+import { overallLocalScore } from "@/lib/seo/score";
+import { generatedLocalSeo, sampleLocalSeo } from "@/lib/seo/sample";
 import { auditIdFor, matchProfile } from "@/lib/ids";
 import { parseMention } from "@/lib/parse/mentions";
 import { generateQueries, heuristicQueries, selectQueries } from "@/lib/queries/generate";
-import { buildVerdict, leadingCompetitor, summarizeEngines } from "@/lib/score/summarize";
+import { summarizeEngines } from "@/lib/score/summarize";
 import { scoreVisibility } from "@/lib/score/visibility";
 import { resolveListingProvider } from "@/lib/listings/providers";
 import { auditWebsite } from "@/lib/website/audit";
@@ -142,7 +144,9 @@ async function liveAudit(input: AuditInput, depth: "free" | "full"): Promise<Aud
     try {
       website = await auditWebsite(input.websiteUrl, {
         businessName: input.businessName,
-        phone: undefined,
+        category: input.category,
+        city: input.city,
+        pageUrl: input.websiteUrl,
       });
       websiteDetail = `Fetched ${input.websiteUrl} and PageSpeed Insights.`;
     } catch (error) {
@@ -163,6 +167,12 @@ async function liveAudit(input: AuditInput, depth: "free" | "full"): Promise<Aud
 
   const attempted = adapters.map((adapter) => adapter.id);
   const errors = errorNotes(answers);
+  let liveLocal = null;
+  try {
+    liveLocal = await loadLiveLocal(input, null, website, listings);
+  } catch {
+    liveLocal = null;
+  }
   const base = assemble({
     input,
     mode: "live",
@@ -216,6 +226,7 @@ async function liveAudit(input: AuditInput, depth: "free" | "full"): Promise<Aud
     enginesAttempted: attempted.length > 0 ? attempted : enabledEngines(),
     errors,
     failure: null,
+    local: liveLocal ?? undefined,
   });
 
   if (depth !== "full") return base;
@@ -242,6 +253,7 @@ function assemble(options: {
   enginesAttempted: EngineId[];
   errors?: Partial<Record<EngineId, string>>;
   failure: string | null;
+  local?: import("@/lib/seo/types").LocalSeo;
 }): AuditRecord {
   const mentions: StoredMention[] = [];
   for (const answer of options.answers) {
@@ -258,29 +270,27 @@ function assemble(options: {
   const unbranded = mentions.filter((mention) => !mention.branded);
   const score = scoreVisibility(unbranded, options.enginesAttempted);
   const engines = summarizeEngines(unbranded, options.enginesAttempted, options.errors);
-  const leader = leadingCompetitor(engines);
-  const channel =
-    options.enginesAttempted.length === 1
-      ? ENGINE_LABELS[options.enginesAttempted[0]]
-      : "AI assistants";
-  const brief = buildGeoBrief({
-    businessName: options.input.businessName,
-    city: options.input.city,
-    category: options.input.category,
-    mentionRate: score.mentionRate,
-    missedQueries: missedUnbrandedQueries(options.queries, mentions),
-    engines,
-    website: options.website,
-    listings: options.listings,
-    citations: citationUrls(options.answers.filter((answer) => !options.queries.find((query) => query.id === answer.queryId)?.branded)),
-  });
+  const chatgptScore = score.insufficient ? null : score.overall;
+  const seeded =
+    options.local ??
+    (options.mode === "demo"
+      ? sampleLocalSeo(options.input.sampleId ?? "", chatgptScore) ?? generatedLocalSeo(options.input, chatgptScore)
+      : generatedLocalSeo(options.input, chatgptScore));
+  const local = options.local
+    ? {
+        ...seeded,
+        sections: {
+          ...seeded.sections,
+          chatgpt: chatgptScore,
+          overall: overallLocalScore({ ...seeded.sections, chatgpt: chatgptScore }),
+        },
+      }
+    : seeded;
+  const plan = localPlan(local, options.input);
   const failure =
     options.failure ??
-    (options.mode === "live" && score.insufficient
-      ? options.errors?.chatgpt ??
-        (options.enginesAttempted.length === 0
-          ? "Add OPENAI_API_KEY to run a live ChatGPT audit."
-          : "ChatGPT did not return an answer. Nothing was scored. Try again in a minute.")
+    (options.mode === "live" && local.sections.overall === 0
+      ? "Add SERPAPI_API_KEY to check Google. The ChatGPT bonus needs OPENAI_API_KEY. Leave AUDIT_MODE unset to use the sample."
       : null);
   return {
     id: auditIdFor(options.input),
@@ -293,17 +303,10 @@ function assemble(options: {
     mentions,
     engines,
     score,
-    verdict: buildVerdict({
-      businessName: options.input.businessName,
-      city: options.input.city,
-      category: options.input.category,
-      overall: score.overall,
-      insufficient: score.insufficient,
-      leader,
-      channel,
-    }),
-    fixes: brief.fixes,
-    gaps: brief.gaps,
+    verdict: localVerdict(local, options.input),
+    local,
+    fixes: plan.fixes,
+    gaps: plan.gaps,
     failure,
     website: options.website,
     listings: options.listings,

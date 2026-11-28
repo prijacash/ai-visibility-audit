@@ -31,6 +31,19 @@ export function priceDisplay(variant: PriceVariant): string {
   return formatUsd(priceCents(variant));
 }
 
+export const DEFAULT_SPY_A_CENTS = 2900;
+export const DEFAULT_SPY_B_CENTS = 3900;
+
+export function spyPriceCents(variant: PriceVariant): number {
+  return variant === "a"
+    ? readCents("SPY_PRICE_A_CENTS", DEFAULT_SPY_A_CENTS)
+    : readCents("SPY_PRICE_B_CENTS", DEFAULT_SPY_B_CENTS);
+}
+
+export function spyPriceDisplay(variant: PriceVariant): string {
+  return formatUsd(spyPriceCents(variant));
+}
+
 export function stripePriceId(variant: PriceVariant): string | undefined {
   const name = variant === "a" ? "STRIPE_PRICE_ID_A" : "STRIPE_PRICE_ID_B";
   const value = process.env[name]?.trim();
