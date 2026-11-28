@@ -19,11 +19,10 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   title: {
-    default: "Local SEO Audit",
+    default: "Are you losing customers to your competitors?",
     template: "%s · Local SEO Audit",
   },
-  description:
-    "See whether customers find you on Google or your competitors. Free local SEO score, plus what ChatGPT says about you.",
+  description: "See where you rank on Google, and who's beating you. Free SEO score in 60 seconds.",
 };
 
 export const dynamic = "force-dynamic";

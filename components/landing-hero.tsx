@@ -41,10 +41,13 @@ export function LandingHero() {
       <div>
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal">Local SEO audit</p>
         <h1 className="display mt-3 max-w-xl text-4xl leading-tight text-navy sm:text-5xl">
-          Are customers finding you on Google, or your competitors?
+          Are you losing customers to your competitors?
         </h1>
-        <p className="mt-4 max-w-xl text-lg leading-8 text-navy" aria-live="polite">
-          When someone searches for the best{" "}
+        <p className="mt-4 max-w-xl text-lg leading-8 text-muted">
+          See where you rank on Google, and who&apos;s beating you. Free SEO score in 60 seconds.
+        </p>
+        <p className="mt-3 max-w-xl text-base leading-7 text-navy" aria-live="polite">
+          best{" "}
           <span className={`text-teal transition-opacity duration-200 ${shown || personalized ? "opacity-100" : "opacity-0"}`}>
             {example.category}
           </span>{" "}
@@ -52,17 +55,13 @@ export function LandingHero() {
           <span className={`text-teal transition-opacity duration-200 ${shown || personalized ? "opacity-100" : "opacity-0"}`}>
             {example.city}
           </span>
-          , do you show up?
-        </p>
-        <p className="mt-4 max-w-xl text-lg leading-8 text-muted">
-          Free local SEO score in 60 seconds, plus what ChatGPT says about you.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="#what-you-get" className="rounded-xl border border-navy px-4 py-3 text-sm font-semibold text-navy hover:bg-white">
             See a sample report
           </a>
           <a href="#audit-form" className="rounded-xl bg-teal px-4 py-3 text-sm font-semibold text-white hover:bg-teal-bright">
-            Check my business free
+            Check my score
           </a>
         </div>
       </div>
