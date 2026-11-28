@@ -41,6 +41,18 @@ export function AuditScreen({
   }
 
   const banner = dataLabelCopy(offer);
+  const weight = (value: number) => `${Math.round(value * 100)}%`;
+
+  if (offer.failure) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16">
+        <h1 className="display text-3xl text-navy">ChatGPT did not finish this audit</h1>
+        <p className="mt-3 max-w-xl rounded-2xl border border-alert/30 bg-alert-bg px-4 py-3 text-sm leading-6 text-alert">
+          {offer.failure}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto grid max-w-3xl gap-6 px-4 py-8 sm:py-12">
@@ -66,20 +78,23 @@ export function AuditScreen({
       <details className="rounded-2xl border border-line bg-white px-4 py-3 text-sm text-muted">
         <summary className="cursor-pointer font-medium text-navy">How this score is calculated</summary>
         <p className="mt-2 leading-6">
-          Unbranded prompts only. Mention rate {percent(offer.score.mentionRate)} (weight 50%), average position quality{" "}
-          {Math.round(offer.score.positionQuality)} (weight 30%), and the share of engines that named you{" "}
-          {percent(offer.score.engineCoverage)} (weight 20%). {offer.score.mentioned} of {offer.score.considered} answers
-          named the business.
+          Unbranded ChatGPT prompts only. Mention rate {percent(offer.score.mentionRate)} (weight{" "}
+          {weight(offer.score.weights.mentionRate)}), average position quality {Math.round(offer.score.positionQuality)}{" "}
+          (weight {weight(offer.score.weights.positionQuality)})
+          {offer.score.weights.engineCoverage > 0
+            ? `, and the share of engines that named you ${percent(offer.score.engineCoverage)} (weight ${weight(offer.score.weights.engineCoverage)})`
+            : ""}
+          . {offer.score.mentioned} of {offer.score.considered} answers named the business.
         </p>
       </details>
       <section>
-        <h2 className="text-lg font-semibold text-navy">What each engine did</h2>
+        <h2 className="text-lg font-semibold text-navy">What ChatGPT did</h2>
         <div className="mt-3">
           <EngineList engines={offer.engines} />
         </div>
       </section>
       <section>
-        <h2 className="text-lg font-semibold text-navy">Start with these two fixes</h2>
+        <h2 className="text-lg font-semibold text-navy">Start with these two GEO fixes</h2>
         <div className="mt-3">
           <FixList fixes={offer.topFixes} />
         </div>

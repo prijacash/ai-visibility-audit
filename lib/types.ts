@@ -113,6 +113,12 @@ export type Fix = {
   engines: EngineId[];
 };
 
+export type Gap = {
+  id: string;
+  title: string;
+  detail: string;
+};
+
 export type WebsiteCheckId =
   | "faq"
   | "schema_local"
@@ -171,6 +177,8 @@ export type AuditRecord = {
   score: ScoreBreakdown;
   verdict: string;
   fixes: Fix[];
+  gaps: Gap[];
+  failure: string | null;
   website: WebsiteAudit | null;
   listings: ListingProfile[];
   steps: AgentStep[];
@@ -188,6 +196,7 @@ export type FreeAudit = {
   engines: EngineSummary[];
   topFixes: Fix[];
   steps: AgentStep[];
+  failure: string | null;
   locked: {
     fixCount: number;
     queryCount: number;

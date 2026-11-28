@@ -17,6 +17,49 @@ export function readChatCompletion(payload: unknown): { text: string; citations:
   return { text, citations };
 }
 
+function pushUrl(urls: string[], value: unknown) {
+  if (typeof value === "string" && value.startsWith("http") && !urls.includes(value)) urls.push(value);
+}
+
+/**
+ * Reads a Responses API payload. Text comes from output_text parts.
+ * Citations come from url_citation annotations and from web search sources.
+ */
+export function readOpenAiResponse(payload: unknown): { text: string; citations: string[] } {
+  const record = asRecord(payload);
+  const output = Array.isArray(record?.output) ? record.output : [];
+  const lines: string[] = [];
+  const citations: string[] = [];
+  for (const item of output) {
+    const row = asRecord(item);
+    if (!row) continue;
+    if (row.type === "web_search_call") {
+      const action = asRecord(row.action);
+      const sources = Array.isArray(action?.sources) ? action.sources : [];
+      for (const source of sources) {
+        const entry = asRecord(source);
+        pushUrl(citations, entry?.url ?? entry?.link);
+      }
+    }
+    const content = Array.isArray(row.content) ? row.content : [];
+    for (const part of content) {
+      const block = asRecord(part);
+      if (!block) continue;
+      if (typeof block.text === "string" && (block.type === "output_text" || block.type === "text")) {
+        lines.push(block.text);
+      }
+      const annotations = Array.isArray(block.annotations) ? block.annotations : [];
+      for (const annotation of annotations) {
+        const note = asRecord(annotation);
+        if (note?.type === "url_citation") pushUrl(citations, note.url);
+      }
+    }
+  }
+  const text = lines.join("\n").trim();
+  if (!text) throw new Error("ChatGPT returned an empty answer.");
+  return { text, citations };
+}
+
 export function readGemini(payload: unknown): { text: string; citations: string[] } {
   const record = asRecord(payload);
   const candidates = record?.candidates;

@@ -1,7 +1,8 @@
+import { enabledEngines } from "@/lib/config";
 import { formatRankedAnswer, rankedItems, type AnswerGrid } from "@/lib/demo/answers";
 import { mentionsBusiness } from "@/lib/text";
 import { DEMO_PROFILES, type DemoProfile } from "@/lib/demo/catalog";
-import { ENGINES, type AuditInput, type AuditQuery, type EngineAnswer, type ListingProfile, type WebsiteAudit, type WebsiteCheck } from "@/lib/types";
+import type { AuditInput, AuditQuery, EngineAnswer, EngineId, ListingProfile, WebsiteAudit, WebsiteCheck } from "@/lib/types";
 
 function hashString(value: string): number {
   let hash = 0;
@@ -16,6 +17,7 @@ export function answersForProfile(profile: DemoProfile, queries: AuditQuery[]): 
     businessBlurb: profile.businessBlurb,
     competitors: profile.competitors,
     queries,
+    citations: profile.citations,
   });
 }
 
@@ -25,10 +27,13 @@ export function answersForGrid(options: {
   businessBlurb: string;
   competitors: { name: string; blurb: string }[];
   queries: AuditQuery[];
+  citations?: Partial<Record<string, string[]>>;
+  engines?: EngineId[];
 }): EngineAnswer[] {
+  const engines = options.engines ?? enabledEngines();
   const answers: EngineAnswer[] = [];
   for (const query of options.queries) {
-    for (const engine of ENGINES) {
+    for (const engine of engines) {
       const position = options.grid[query.id]?.[engine] ?? "omit";
       const competitors = options.competitors.filter(
         (competitor) => !mentionsBusiness(competitor.name, options.business),
@@ -46,7 +51,7 @@ export function answersForGrid(options: {
         engine,
         queryId: query.id,
         text: formatRankedAnswer(engine, items),
-        citations: [],
+        citations: options.citations?.[query.id] ?? [],
         source: "demo",
       });
     }
@@ -78,6 +83,7 @@ function cloneChecks(checks: WebsiteCheck[], businessName: string): WebsiteCheck
 export function generatedProfile(input: AuditInput): {
   grid: AnswerGrid;
   businessBlurb: string;
+  citations: Partial<Record<string, string[]>>;
   competitors: { name: string; blurb: string }[];
   website: WebsiteAudit;
   listings: ListingProfile[];
@@ -89,6 +95,7 @@ export function generatedProfile(input: AuditInput): {
     grid: pattern.grid,
     businessBlurb: "included in this fictional illustration only where the sample pattern names the business.",
     competitors: generatedCompetitors(input),
+    citations: pattern.citations,
     patternName: pattern.input.businessName,
     website: {
       ...pattern.website,

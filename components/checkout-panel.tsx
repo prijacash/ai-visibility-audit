@@ -80,9 +80,9 @@ export function CheckoutPanel({
         <p className="display mt-4 text-4xl text-navy">{price}</p>
         <p className="mt-2 text-sm text-muted">Report email: {details.input.email}</p>
         <ul className="mt-4 grid gap-1 text-sm text-ink">
-          <li>Prompt-by-prompt engine results</li>
-          <li>Website, Google Business, and Yelp</li>
-          <li>Prioritized fixes and a PDF</li>
+          <li>Every ChatGPT prompt, competitor, and cited source</li>
+          <li>What is missing, and how to improve your GEO</li>
+          <li>Website, Google Business, Yelp, and a PDF</li>
         </ul>
         {stripeNote ? <p className="mt-4 text-sm text-alert">{stripeNote}</p> : null}
         <p className="mt-4 text-sm leading-6 text-muted">

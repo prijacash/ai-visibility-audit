@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readAiOverview } from "@/lib/engines/read";
+import { readAiOverview, readOpenAiResponse } from "@/lib/engines/read";
 import { readOutscraperMaps, readSerpApiMaps } from "@/lib/listings/read";
 
 test("AI Overview text blocks become a ranked answer", () => {
@@ -18,6 +18,32 @@ test("AI Overview text blocks become a ranked answer", () => {
   assert.match(overview.text, /2\. Harbor & Pine HVAC/);
   assert.deepEqual(overview.citations, ["https://example.com/roundup"]);
   assert.equal(readAiOverview({}), null);
+});
+
+test("Responses API text and url citations are read without the business name", () => {
+  const parsed = readOpenAiResponse({
+    output: [
+      {
+        type: "web_search_call",
+        action: { type: "search", sources: [{ url: "https://www.bbb.org/us/ca/irvine" }] },
+      },
+      {
+        type: "message",
+        content: [
+          {
+            type: "output_text",
+            text: "1. CoolBreeze Air — repair.\n2. Irvine Comfort Co — installs.",
+            annotations: [{ type: "url_citation", url: "https://www.yelp.com/search?find_desc=HVAC&find_loc=Irvine" }],
+          },
+        ],
+      },
+    ],
+  });
+  assert.match(parsed.text, /CoolBreeze Air/);
+  assert.deepEqual(parsed.citations, [
+    "https://www.bbb.org/us/ca/irvine",
+    "https://www.yelp.com/search?find_desc=HVAC&find_loc=Irvine",
+  ]);
 });
 
 test("listing readers accept the documented SerpApi and Outscraper shapes", () => {

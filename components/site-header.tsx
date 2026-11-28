@@ -10,7 +10,7 @@ export function SiteHeader() {
           </span>
           <span className="text-sm font-semibold tracking-tight sm:text-base">AI Visibility Audit</span>
         </Link>
-        <p className="hidden text-sm text-muted sm:block">Local businesses, scored across answer engines</p>
+        <p className="hidden text-sm text-muted sm:block">Does ChatGPT recommend your business?</p>
       </div>
     </header>
   );

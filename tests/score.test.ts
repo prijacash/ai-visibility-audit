@@ -38,6 +38,20 @@ test("an engine outage is not counted as a miss", () => {
   assert.equal(score.overall, 100);
 });
 
+test("one engine scores mentions and rank, and a fourth-place mention on one of four prompts is 32", () => {
+  const score = scoreVisibility(
+    [
+      { engine: "chatgpt", mentioned: false, position: null },
+      { engine: "chatgpt", mentioned: false, position: null },
+      { engine: "chatgpt", mentioned: true, position: 4 },
+      { engine: "chatgpt", mentioned: false, position: null },
+    ],
+    ["chatgpt"],
+  );
+  assert.equal(score.weights.engineCoverage, 0);
+  assert.equal(score.overall, 32);
+});
+
 test("no answers is an insufficient score of zero", () => {
   const score = scoreVisibility([], ["chatgpt"]);
   assert.equal(score.insufficient, true);

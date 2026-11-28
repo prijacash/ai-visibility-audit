@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { searchTrend } from "@/lib/content/search-trend";
+import { promptsAllowed, ESTIMATED_USD_PER_PROMPT } from "@/lib/engines/budget";
 import { summarizeEvents } from "@/lib/analytics/summary";
 import { DEFAULT_PRICE_A_CENTS, DEFAULT_PRICE_B_CENTS, formatUsd, priceCents } from "@/lib/billing/prices";
 import type { AnalyticsEvent } from "@/lib/types";
@@ -24,6 +26,31 @@ test("conversion rows group niche, price variant, and source", () => {
   const dentist = summary.rows.find((row) => row.category === "dentist");
   assert.equal(dentist?.utmSource, "(direct)");
   assert.equal(dentist?.variant, "b");
+});
+
+test("the search chart lists only weekly-user points that have a source link", () => {
+  assert.ok(searchTrend);
+  assert.deepEqual(
+    searchTrend.points.map((point) => point.weeklyUsersMillions),
+    [100, 200, 300, 400, 700, 800, 1200],
+  );
+  assert.equal(
+    searchTrend.points.some((point) => [500, 900, 1000].includes(point.weeklyUsersMillions)),
+    false,
+  );
+  for (const point of searchTrend.points) {
+    assert.match(point.source.href, /^https:\/\//);
+  }
+  assert.equal(searchTrend.stats.length, 2);
+  assert.match(searchTrend.stats[1].text, /Google still handles most searches/);
+});
+
+test("the prompt cap stays inside the cost ceiling", () => {
+  delete process.env.MAX_PROMPTS_PER_AUDIT;
+  delete process.env.MAX_AUDIT_COST_USD;
+  assert.ok(promptsAllowed() <= Math.floor(0.15 / ESTIMATED_USD_PER_PROMPT));
+  assert.ok(promptsAllowed() <= 5);
+  assert.ok(ESTIMATED_USD_PER_PROMPT < 0.02);
 });
 
 test("default prices are $49 and $79", () => {

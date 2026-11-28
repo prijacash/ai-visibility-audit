@@ -23,7 +23,7 @@ export function renderReportEmail(record: AuditRecord, reportUrl?: string): Emai
   const sample =
     record.dataLabel === "live"
       ? ""
-      : "This message uses sample data. It was not produced from live AI engines.";
+      : "This message uses sample data. It was not retrieved from ChatGPT.";
   const text = [
     `AI Visibility Score: ${record.score.overall}/100`,
     record.verdict,

@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s · AI Visibility Audit",
   },
   description:
-    "See whether ChatGPT, Perplexity, Gemini, Google AI Overviews, and Grok recommend your local business, which competitors they name, and what to fix.",
+    "See whether ChatGPT recommends your local business, which competitors it names, and what to fix.",
 };
 
 export const dynamic = "force-dynamic";

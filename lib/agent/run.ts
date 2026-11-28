@@ -1,17 +1,18 @@
 import { completeJson } from "@/lib/ai/complete";
-import { getLlmConfig, getMode, shouldRewritePlan } from "@/lib/config";
+import { enabledEngines, getLlmConfig, getMode, shouldRewritePlan } from "@/lib/config";
 import { answersForGrid, answersForProfile, generatedProfile } from "@/lib/demo/build";
 import { liveAdapters } from "@/lib/engines/adapters";
-import { buildFixPlan, missedUnbrandedQueries } from "@/lib/fixes/plan";
+import { buildGeoBrief, citationUrls } from "@/lib/geo/brief";
+import { missedUnbrandedQueries } from "@/lib/fixes/plan";
 import { auditIdFor, matchProfile } from "@/lib/ids";
 import { parseMention } from "@/lib/parse/mentions";
-import { generateQueries, heuristicQueries } from "@/lib/queries/generate";
+import { generateQueries, heuristicQueries, selectQueries } from "@/lib/queries/generate";
 import { buildVerdict, leadingCompetitor, summarizeEngines } from "@/lib/score/summarize";
 import { scoreVisibility } from "@/lib/score/visibility";
 import { resolveListingProvider } from "@/lib/listings/providers";
 import { auditWebsite } from "@/lib/website/audit";
 import {
-  ENGINES,
+  ENGINE_LABELS,
   type AgentStep,
   type AuditInput,
   type AuditQuery,
@@ -29,8 +30,14 @@ export async function runAudit(input: AuditInput, depth: "free" | "full" = "free
   return liveAudit(input, depth);
 }
 
+/** Marketing sample. Always the fixture, even when the deployment is in live mode. */
+export function showcaseAudit(input: AuditInput): AuditRecord {
+  return demoAudit(input);
+}
+
 function demoAudit(input: AuditInput): AuditRecord {
-  const queries = heuristicQueries(preparedInput(input));
+  const subjectPreview = preparedInput(input);
+  const queries = selectQueries(heuristicQueries(subjectPreview), "full");
   const profile = matchProfile(input);
   const generated = profile ? null : generatedProfile(input);
   const subject = profile ? { ...profile.input, email: input.email } : input;
@@ -42,6 +49,7 @@ function demoAudit(input: AuditInput): AuditRecord {
         businessBlurb: generated!.businessBlurb,
         competitors: generated!.competitors,
         queries,
+        citations: generated!.citations,
       });
   const website = profile ? profile.website : generated!.website;
   const listings = profile ? profile.listings : generated!.listings;
@@ -49,13 +57,13 @@ function demoAudit(input: AuditInput): AuditRecord {
     {
       id: "queries",
       title: "Wrote local-intent prompts",
-      detail: `Five prompts for a ${subject.category} in ${subject.city}, including one branded review prompt that is not part of the score.`,
+      detail: `${queries.filter((query) => !query.branded).length} local prompts for a ${subject.category} in ${subject.city}, plus a branded review prompt that is not part of the score.`,
       source: "Demo templates",
     },
     {
       id: "engines",
-      title: "Queried five answer engines",
-      detail: "ChatGPT, Perplexity, Gemini, Google AI Overviews, and Grok used prepared sample answers.",
+      title: "Asked ChatGPT",
+      detail: "Prepared sample answers stand in for ChatGPT with web search. Other engines stay off unless ENABLED_ENGINES lists them.",
       source: "Demo fixtures",
     },
     {
@@ -93,7 +101,8 @@ function demoAudit(input: AuditInput): AuditRecord {
     listings,
     steps,
     planSource: "heuristic",
-    enginesAttempted: [...ENGINES],
+    enginesAttempted: enabledEngines(),
+    failure: null,
   });
 }
 
@@ -171,11 +180,11 @@ async function liveAudit(input: AuditInput, depth: "free" | "full"): Promise<Aud
       },
       {
         id: "engines",
-        title: "Queried the configured answer engines",
+        title: attempted.length === 1 && attempted[0] === "chatgpt" ? "Asked ChatGPT" : "Queried the enabled engines",
         detail:
           attempted.length === 0
-            ? "No engine keys are set, so nothing was queried."
-            : `Asked ${attempted.length} configured engine${attempted.length === 1 ? "" : "s"}.`,
+            ? "No API key is set for the enabled engines, so nothing was queried."
+            : `Asked ${attempted.map((id) => ENGINE_LABELS[id]).join(", ")} with web search where that adapter supports it.`,
         source: "Engine adapters",
       },
       {
@@ -204,8 +213,9 @@ async function liveAudit(input: AuditInput, depth: "free" | "full"): Promise<Aud
       },
     ],
     planSource: "heuristic",
-    enginesAttempted: attempted,
+    enginesAttempted: attempted.length > 0 ? attempted : enabledEngines(),
     errors,
+    failure: null,
   });
 
   if (depth !== "full") return base;
@@ -231,6 +241,7 @@ function assemble(options: {
   planSource: AuditRecord["planSource"];
   enginesAttempted: EngineId[];
   errors?: Partial<Record<EngineId, string>>;
+  failure: string | null;
 }): AuditRecord {
   const mentions: StoredMention[] = [];
   for (const answer of options.answers) {
@@ -246,19 +257,31 @@ function assemble(options: {
   }
   const unbranded = mentions.filter((mention) => !mention.branded);
   const score = scoreVisibility(unbranded, options.enginesAttempted);
-  const engines = summarizeEngines(unbranded, [...ENGINES], options.errors);
+  const engines = summarizeEngines(unbranded, options.enginesAttempted, options.errors);
   const leader = leadingCompetitor(engines);
-  const fixes = buildFixPlan({
+  const channel =
+    options.enginesAttempted.length === 1
+      ? ENGINE_LABELS[options.enginesAttempted[0]]
+      : "AI assistants";
+  const brief = buildGeoBrief({
     businessName: options.input.businessName,
     city: options.input.city,
     category: options.input.category,
     mentionRate: score.mentionRate,
-    engines,
-    leader,
     missedQueries: missedUnbrandedQueries(options.queries, mentions),
+    engines,
     website: options.website,
     listings: options.listings,
+    citations: citationUrls(options.answers.filter((answer) => !options.queries.find((query) => query.id === answer.queryId)?.branded)),
   });
+  const failure =
+    options.failure ??
+    (options.mode === "live" && score.insufficient
+      ? options.errors?.chatgpt ??
+        (options.enginesAttempted.length === 0
+          ? "Add OPENAI_API_KEY to run a live ChatGPT audit."
+          : "ChatGPT did not return an answer. Nothing was scored. Try again in a minute.")
+      : null);
   return {
     id: auditIdFor(options.input),
     createdAt: new Date().toISOString(),
@@ -277,8 +300,11 @@ function assemble(options: {
       overall: score.overall,
       insufficient: score.insufficient,
       leader,
+      channel,
     }),
-    fixes,
+    fixes: brief.fixes,
+    gaps: brief.gaps,
+    failure,
     website: options.website,
     listings: options.listings,
     steps: options.steps,
@@ -288,10 +314,13 @@ function assemble(options: {
 
 function errorNotes(answers: EngineAnswer[]): Partial<Record<EngineId, string>> {
   const notes: Partial<Record<EngineId, string>> = {};
-  for (const engine of ENGINES) {
+  for (const engine of enabledEngines()) {
     const rows = answers.filter((answer) => answer.engine === engine);
     if (rows.length === 0) {
-      notes[engine] = "No API key is configured for this engine.";
+      notes[engine] =
+        engine === "chatgpt"
+          ? "Add OPENAI_API_KEY to ask ChatGPT. Leave AUDIT_MODE unset to keep the sample."
+          : "No API key is configured for this engine.";
       continue;
     }
     if (rows.every((answer) => answer.error)) {

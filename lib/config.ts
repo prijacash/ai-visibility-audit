@@ -1,4 +1,4 @@
-import type { EngineId } from "@/lib/types";
+import { ENGINES, type EngineId } from "@/lib/types";
 
 export type AppMode = "demo" | "live";
 export type CheckoutMode = "stripe" | "simulated";
@@ -36,21 +36,38 @@ export function engineKeys(): EngineKeySet {
   };
 }
 
+/**
+ * Launch default is ChatGPT only. Other adapters stay in the repo and run
+ * again when their ids are listed, for example ENABLED_ENGINES=chatgpt,perplexity.
+ */
+export function enabledEngines(): EngineId[] {
+  const raw = readEnv("ENABLED_ENGINES") ?? "chatgpt";
+  const wanted = new Set(
+    raw
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  const ids = ENGINES.filter((id) => wanted.has(id));
+  return ids.length > 0 ? ids : ["chatgpt"];
+}
+
 export function configuredEngineIds(): EngineId[] {
   const keys = engineKeys();
+  const enabled = new Set(enabledEngines());
   const ids: EngineId[] = [];
-  if (keys.openai) ids.push("chatgpt");
-  if (keys.perplexity) ids.push("perplexity");
-  if (keys.gemini) ids.push("gemini");
-  if (keys.serpapi) ids.push("google_aio");
-  if (keys.xai) ids.push("grok");
+  if (keys.openai && enabled.has("chatgpt")) ids.push("chatgpt");
+  if (keys.perplexity && enabled.has("perplexity")) ids.push("perplexity");
+  if (keys.gemini && enabled.has("gemini")) ids.push("gemini");
+  if (keys.serpapi && enabled.has("google_aio")) ids.push("google_aio");
+  if (keys.xai && enabled.has("grok")) ids.push("grok");
   return ids;
 }
 
 /**
- * Demo is the default. Live mode runs only when AUDIT_MODE=live, or when
- * AUDIT_MODE is unset and at least one engine key is present. A Vercel OIDC
- * token does not flip this on — the deployed demo must stay free to run.
+ * Demo is the default. Live mode runs when AUDIT_MODE=live, or when
+ * AUDIT_MODE is unset and an enabled engine has its key. For the ChatGPT
+ * launch that key is OPENAI_API_KEY. A Vercel OIDC token does not flip this on.
  */
 export function getMode(): AppMode {
   const forced = readEnv("AUDIT_MODE");
