@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { runAudit } from "@/lib/agent/run";
+import { SAMPLE_CHOICES } from "@/lib/demo/choices";
+import { DEMO_PROFILES } from "@/lib/demo/catalog";
+import { buildPdf } from "@/lib/report/pdf";
+import { toFreeAudit } from "@/lib/present";
+
+process.env.AUDIT_MODE = "demo";
+
+test("prepared samples stay in a useful score order and the free view hides the rest", async () => {
+  const [harbor, mesa, northline] = await Promise.all(
+    DEMO_PROFILES.map((profile) => runAudit(profile.input, "free")),
+  );
+  assert.ok(harbor.score.overall < northline.score.overall);
+  assert.ok(northline.score.overall < mesa.score.overall);
+  assert.ok(mesa.score.overall >= 75);
+  assert.equal(harbor.dataLabel, "prepared-sample");
+  assert.equal(harbor.engines.length, 5);
+  assert.equal(harbor.fixes[0]?.id, "citation-gap");
+  assert.equal(harbor.fixes[1]?.id, "engine-chatgpt");
+
+  const free = toFreeAudit(harbor);
+  assert.equal(free.topFixes.length, 2);
+  assert.equal("answers" in free, false);
+  assert.equal("mentions" in free, false);
+  assert.ok((free.locked.websiteIssueCount ?? 0) > 0);
+  assert.match(free.verdict, /CoolBreeze Air/);
+});
+
+test("an unknown name is a generated sample, not a live lookup", async () => {
+  const record = await runAudit(
+    {
+      businessName: "Sample Oven Repair",
+      city: "Boise, ID",
+      category: "appliance repair",
+      websiteUrl: "https://sampleoven.example",
+      email: "owner@sampleoven.example",
+    },
+    "full",
+  );
+  assert.equal(record.mode, "demo");
+  assert.equal(record.dataLabel, "generated-sample");
+  assert.equal(record.answers.every((answer) => answer.source === "demo"), true);
+  assert.ok(record.score.overall >= 0 && record.score.overall <= 100);
+});
+
+test("sample form choices match the prepared profiles", () => {
+  assert.deepEqual(
+    SAMPLE_CHOICES.map((choice) => choice.id),
+    DEMO_PROFILES.map((profile) => profile.id),
+  );
+  for (const choice of SAMPLE_CHOICES) {
+    const profile = DEMO_PROFILES.find((item) => item.id === choice.id);
+    assert.equal(choice.input.businessName, profile?.input.businessName);
+    assert.equal(choice.input.websiteUrl.endsWith(".example"), true);
+  }
+});
+
+test("the PDF starts with a PDF header", async () => {
+  const record = await runAudit(DEMO_PROFILES[0].input, "full");
+  const pdf = await buildPdf(record);
+  assert.equal(Buffer.from(pdf.subarray(0, 5)).toString("utf8"), "%PDF-");
+  assert.ok(pdf.byteLength > 1000);
+});
