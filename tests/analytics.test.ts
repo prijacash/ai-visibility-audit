@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { summarizeEvents } from "@/lib/analytics/summary";
+import { DEFAULT_PRICE_A_CENTS, DEFAULT_PRICE_B_CENTS, formatUsd, priceCents } from "@/lib/billing/prices";
+import type { AnalyticsEvent } from "@/lib/types";
+
+test("conversion rows group niche, price variant, and source", () => {
+  const events: AnalyticsEvent[] = [
+    event("free_audit_completed", "hvac", "a", "meta"),
+    event("free_audit_completed", "hvac", "a", "meta"),
+    event("purchase_completed", "hvac", "a", "meta"),
+    event("free_audit_completed", "dentist", "b", null),
+    event("variant_assigned", null, "a", "meta"),
+  ];
+  const summary = summarizeEvents(events);
+  assert.equal(summary.totals.freeAudits, 3);
+  assert.equal(summary.totals.purchases, 1);
+  assert.equal(summary.totals.variantAssigned, 1);
+  const hvac = summary.rows.find((row) => row.category === "hvac");
+  assert.equal(hvac?.purchases, 1);
+  assert.equal(hvac?.freeAudits, 2);
+  assert.equal(hvac?.conversionRate, 0.5);
+  assert.equal(hvac?.utmSource, "meta");
+  const dentist = summary.rows.find((row) => row.category === "dentist");
+  assert.equal(dentist?.utmSource, "(direct)");
+  assert.equal(dentist?.variant, "b");
+});
+
+test("default prices are $49 and $79", () => {
+  delete process.env.PRICE_A_CENTS;
+  delete process.env.PRICE_B_CENTS;
+  assert.equal(priceCents("a"), DEFAULT_PRICE_A_CENTS);
+  assert.equal(priceCents("b"), DEFAULT_PRICE_B_CENTS);
+  assert.equal(formatUsd(4900), "$49");
+  assert.equal(formatUsd(7900), "$79");
+});
+
+function event(
+  name: AnalyticsEvent["name"],
+  category: string | null,
+  variant: AnalyticsEvent["variant"],
+  source: string | null,
+): AnalyticsEvent {
+  return {
+    id: `${name}-${category}`,
+    at: "2026-01-01T00:00:00.000Z",
+    name,
+    variant,
+    category,
+    utmSource: source,
+    utmMedium: null,
+    utmCampaign: null,
+  };
+}

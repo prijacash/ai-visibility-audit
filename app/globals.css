@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f3f6fb;
+  --ink: #0b1f3a;
+  --navy: #0b1f3a;
+  --navy-deep: #071628;
+  --card: #ffffff;
+  --muted: #5c6b82;
+  --line: #d5e0ee;
+  --teal: #0c8a68;
+  --teal-bright: #14b888;
+  --teal-soft: #e5f7f1;
+  --alert: #9f1239;
+  --alert-bg: #fde8ea;
+  --sand: #e7eef8;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-teal: var(--teal);
+  --color-teal-bright: var(--teal-bright);
+  --color-teal-soft: var(--teal-soft);
+  --color-alert: var(--alert);
+  --color-alert-bg: var(--alert-bg);
+  --color-sand: var(--sand);
+  --font-sans: var(--font-outfit), "Segoe UI", sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+}
+
+body {
+  background:
+    radial-gradient(900px 420px at 100% -10%, rgb(20 184 136 / 16%), transparent 55%),
+    radial-gradient(700px 380px at -10% 0%, rgb(11 31 58 / 8%), transparent 50%),
+    var(--paper);
+  color: var(--ink);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
+
+input,
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
