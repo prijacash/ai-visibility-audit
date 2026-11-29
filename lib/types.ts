@@ -45,6 +45,8 @@ export type AuditInput = {
   googleBusinessUrl?: string;
   yelpUrl?: string;
   sampleId?: string;
+  address?: string;
+  placeId?: string;
 };
 
 export type AuditQuery = {

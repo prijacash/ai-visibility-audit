@@ -28,6 +28,8 @@ export function CheckoutPanel({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [spy, setSpy] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+  const reportEmail = email ?? details?.input.email ?? "";
 
   if (!details) {
     return (
@@ -44,6 +46,11 @@ export function CheckoutPanel({
 
   async function pay() {
     if (!details) return;
+    if (!reportEmail.includes("@")) {
+      setError("Enter an email for the report.");
+      return;
+    }
+    const input = { ...details.input, email: reportEmail.trim() };
     setPending(true);
     setError(null);
     const endpoint = checkout === "stripe" ? "/api/checkout" : "/api/checkout/simulate";
@@ -51,7 +58,7 @@ export function CheckoutPanel({
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ input: details.input, variant: details.variant, utm: details.utm, spy }),
+        body: JSON.stringify({ input, variant: details.variant, utm: details.utm, spy }),
       });
       const payload = (await response.json()) as { url?: string; redirect?: string; error?: string };
       if (!response.ok) {
@@ -84,7 +91,18 @@ export function CheckoutPanel({
         <p className="mt-1 text-sm text-muted">
           {details.input.category} · {details.input.city}
         </p>
-        <p className="mt-2 text-sm text-muted">Report email: {details.input.email}</p>
+        <label className="mt-4 block">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Email for the report</span>
+          <input
+            type="email"
+            required
+            value={reportEmail}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="you@business.com"
+            autoComplete="email"
+            className="mt-1 w-full rounded-xl border border-line px-3 py-2.5 text-sm text-ink outline-none ring-teal/30 focus:ring-4"
+          />
+        </label>
         <ul className="mt-4 grid gap-2 text-sm text-ink">
           <li className="flex justify-between gap-4">
             <span>Full Audit</span>
@@ -117,7 +135,7 @@ export function CheckoutPanel({
           type="button"
           onClick={pay}
           disabled={pending}
-          className="mt-5 w-full rounded-xl bg-teal px-4 py-3 text-sm font-semibold text-white hover:bg-teal-bright disabled:opacity-70"
+          className="btn-primary mt-5 w-full rounded-xl px-4 py-3 text-sm font-bold disabled:opacity-70"
         >
           {pending ? "Working…" : checkout === "stripe" ? `Continue to Stripe · ${total}` : `Finish test checkout · ${total}`}
         </button>

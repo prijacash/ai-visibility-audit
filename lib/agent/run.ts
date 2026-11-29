@@ -38,16 +38,15 @@ export function showcaseAudit(input: AuditInput): AuditRecord {
 }
 
 function demoAudit(input: AuditInput): AuditRecord {
-  const subjectPreview = preparedInput(input);
-  const queries = selectQueries(heuristicQueries(subjectPreview), "full");
-  const profile = matchProfile(input);
-  const generated = profile ? null : generatedProfile(input);
-  const subject = profile ? { ...profile.input, email: input.email } : input;
+  const subject = preparedInput(input);
+  const queries = selectQueries(heuristicQueries(subject), "full");
+  const profile = matchProfile(subject);
+  const generated = profile ? null : generatedProfile(subject);
   const answers = profile
     ? answersForProfile(profile, queries)
     : answersForGrid({
         grid: generated!.grid,
-        business: input.businessName,
+        business: subject.businessName,
         businessBlurb: generated!.businessBlurb,
         competitors: generated!.competitors,
         queries,
@@ -139,8 +138,10 @@ async function liveAudit(input: AuditInput, depth: "free" | "full"): Promise<Aud
   );
 
   let website: WebsiteAudit | null = null;
-  let websiteDetail = "Skipped on the free pass. The full audit fetches the site and PageSpeed.";
-  if (depth === "full") {
+  let websiteDetail = depth === "full" && !input.websiteUrl
+    ? "No website was confirmed, so the page check was skipped."
+    : "Skipped on the free pass. The full audit fetches the site and PageSpeed.";
+  if (depth === "full" && input.websiteUrl) {
     try {
       website = await auditWebsite(input.websiteUrl, {
         businessName: input.businessName,
@@ -237,7 +238,18 @@ async function liveAudit(input: AuditInput, depth: "free" | "full"): Promise<Aud
 function preparedInput(input: AuditInput): AuditInput {
   const profile = matchProfile(input);
   if (!profile) return input;
-  return { ...profile.input, email: input.email };
+  return {
+    ...profile.input,
+    email: input.email,
+    businessName: input.businessName || profile.input.businessName,
+    city: input.city || profile.input.city,
+    category: input.category || profile.input.category,
+    websiteUrl: input.websiteUrl || profile.input.websiteUrl,
+    googleBusinessUrl: input.googleBusinessUrl || profile.input.googleBusinessUrl,
+    address: input.address,
+    placeId: input.placeId,
+    sampleId: input.sampleId || profile.input.sampleId,
+  };
 }
 
 function assemble(options: {
