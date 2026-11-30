@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f3f6fb;
-  --ink: #0b1f3a;
-  --navy: #0b1f3a;
-  --navy-deep: #071628;
+  --paper: #f4f7fb;
+  --ink: #0b1530;
+  --navy: #0b1530;
+  --navy-deep: #081026;
   --card: #ffffff;
-  --muted: #5c6b82;
-  --line: #d5e0ee;
-  --teal: #0c8a68;
-  --teal-bright: #14b888;
-  --teal-soft: #e5f7f1;
+  --muted: #4d5b73;
+  --line: #d7e0ee;
+  --teal: #047857;
+  --teal-bright: #059669;
+  --teal-soft: #e7f6f0;
+  --gold: #b5811a;
+  --gold-soft: #f8ecc8;
   --alert: #9f1239;
   --alert-bg: #fde8ea;
-  --sand: #e7eef8;
+  --sand: #e8eef6;
 }
 
 @theme inline {
@@ -30,21 +32,100 @@
   --color-alert: var(--alert);
   --color-alert-bg: var(--alert-bg);
   --color-sand: var(--sand);
-  --font-sans: var(--font-outfit), "Segoe UI", sans-serif;
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --font-sans: var(--font-jakarta), "Segoe UI", sans-serif;
+  --font-display: var(--font-jakarta), "Segoe UI", sans-serif;
 }
 
 body {
   background:
-    radial-gradient(900px 420px at 100% -10%, rgb(20 184 136 / 16%), transparent 55%),
-    radial-gradient(700px 380px at -10% 0%, rgb(11 31 58 / 8%), transparent 50%),
+    radial-gradient(820px 360px at 100% 0%, rgb(4 120 87 / 8%), transparent 55%),
     var(--paper);
   color: var(--ink);
 }
 
 .display {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.btn-primary {
+  background: var(--teal);
+  color: #fff;
+  box-shadow: 0 8px 20px rgb(4 120 87 / 18%);
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.btn-primary:hover {
+  background: var(--teal-bright);
+  box-shadow: 0 12px 28px rgb(4 120 87 / 28%);
+}
+
+.btn-ghost {
+  border: 1px solid rgb(255 255 255 / 45%);
+  color: #fff;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.btn-ghost:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.product-shot {
+  background: #fff;
+  border-radius: 1.75rem;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 8%),
+    0 30px 70px rgb(16 185 129 / 22%),
+    0 18px 40px rgb(0 0 0 / 28%);
+}
+
+.panel {
+  border-radius: 1.5rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 16px 40px rgb(11 21 48 / 6%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary:hover,
+  .btn-ghost:hover {
+    transform: translateY(-1px);
+  }
+
+  .product-shot {
+    transform: perspective(900px) rotateY(-7deg) rotateX(3deg);
+    transition: transform 200ms ease;
+  }
+
+  .product-shot:hover {
+    transform: perspective(900px) rotateY(-2deg) rotateX(1deg);
+  }
+
+  .reveal.is-armed:not(.is-in) {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  .reveal.is-in {
+    animation: rise 700ms ease forwards;
+  }
+}
+
+@media (max-width: 900px) {
+  .product-shot,
+  .product-shot:hover {
+    transform: none;
+  }
+}
+
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 :focus-visible {

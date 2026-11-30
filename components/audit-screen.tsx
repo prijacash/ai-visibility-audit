@@ -75,6 +75,7 @@ export function AuditScreen({
           <p className="mt-1 text-sm text-muted">
             {offer.input.category} · {offer.input.city}
           </p>
+          {offer.input.address ? <p className="mt-1 text-sm text-ink">{offer.input.address}</p> : null}
         </div>
       </header>
       <section className="rounded-3xl border border-line bg-white p-5">

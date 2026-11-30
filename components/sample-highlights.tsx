@@ -74,7 +74,7 @@ export function SampleHighlights({ record }: { record: AuditRecord }) {
         </article>
       </div>
       <div className="mt-6">
-        <a href="#audit-form" className="inline-flex rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white hover:bg-teal-bright">
+        <a href="#audit-form" className="btn-primary inline-flex rounded-xl px-5 py-3 text-sm font-bold">
           Check my score
         </a>
       </div>

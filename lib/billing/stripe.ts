@@ -19,6 +19,8 @@ function metadata(input: AuditInput, variant: PriceVariant, id: string, utm?: Ut
     category: input.category.slice(0, 60),
     websiteUrl: input.websiteUrl.slice(0, 450),
     email: input.email.slice(0, 120),
+    address: input.address?.slice(0, 180) ?? "",
+    placeId: input.placeId?.slice(0, 200) ?? "",
     googleBusinessUrl: input.googleBusinessUrl?.slice(0, 450) ?? "",
     yelpUrl: input.yelpUrl?.slice(0, 450) ?? "",
     sampleId: input.sampleId?.slice(0, 40) ?? "",
@@ -88,7 +90,7 @@ export function paidSessionFromMetadata(
   meta: Stripe.Metadata | null,
   paid: boolean,
 ): PaidSession | null {
-  if (!paid || !meta?.auditId || !meta.businessName || !meta.email || !meta.websiteUrl) return null;
+  if (!paid || !meta?.auditId || !meta.businessName || !meta.email) return null;
   const variant: PriceVariant = meta.variant === "b" ? "b" : "a";
   return {
     auditId: meta.auditId,
@@ -103,11 +105,13 @@ export function paidSessionFromMetadata(
       businessName: meta.businessName,
       city: meta.city ?? "",
       category: meta.category ?? "",
-      websiteUrl: meta.websiteUrl,
+      websiteUrl: meta.websiteUrl ?? "",
       email: meta.email,
       googleBusinessUrl: meta.googleBusinessUrl || undefined,
       yelpUrl: meta.yelpUrl || undefined,
       sampleId: meta.sampleId || undefined,
+      address: meta.address || undefined,
+      placeId: meta.placeId || undefined,
     },
   };
 }

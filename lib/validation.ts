@@ -7,6 +7,32 @@ function emptyToUndefined(value: unknown): unknown {
   return trimmed ? trimmed : undefined;
 }
 
+const optionalWebsite = z.preprocess(emptyToUndefined, z.string().trim().optional()).transform((value, ctx) => {
+  if (!value) return "";
+  const withProtocol = value.includes("://") ? value : `https://${value}`;
+  try {
+    const url = new URL(withProtocol);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      ctx.addIssue({ code: "custom", message: "Enter a website such as yourbusiness.com." });
+      return z.NEVER;
+    }
+    return url.toString();
+  } catch {
+    ctx.addIssue({ code: "custom", message: "Enter a website such as yourbusiness.com." });
+    return z.NEVER;
+  }
+});
+
+const optionalEmail = z.preprocess(emptyToUndefined, z.string().trim().optional()).transform((value, ctx) => {
+  if (!value) return "";
+  const parsed = z.email().max(120).safeParse(value);
+  if (!parsed.success) {
+    ctx.addIssue({ code: "custom", message: "Enter a valid email." });
+    return z.NEVER;
+  }
+  return parsed.data;
+});
+
 const httpUrl = z.string().trim().refine((value) => {
   try {
     const url = new URL(value);
@@ -31,11 +57,13 @@ export const auditRequestSchema = z.object({
   businessName: z.string().trim().min(2, "Enter the business name.").max(80, "That name is too long."),
   city: z.string().trim().min(2, "Enter a city or area.").max(80, "That city is too long."),
   category: z.string().trim().min(2, "Enter a category.").max(60, "That category is too long."),
-  websiteUrl: httpUrl,
-  email: z.email("Enter a valid email.").max(120),
+  websiteUrl: optionalWebsite,
+  email: optionalEmail,
   googleBusinessUrl: z.preprocess(emptyToUndefined, httpUrl.optional()),
   yelpUrl: z.preprocess(emptyToUndefined, httpUrl.optional()),
   sampleId: z.preprocess(emptyToUndefined, z.string().trim().max(40).optional()),
+  address: z.preprocess(emptyToUndefined, z.string().trim().max(180).optional()),
+  placeId: z.preprocess(emptyToUndefined, z.string().trim().max(200).optional()),
   variant: z.enum(["a", "b"]).optional(),
   utm: utmSchema,
 });
@@ -52,6 +80,8 @@ export function toAuditInput(request: AuditRequest): AuditInput {
     googleBusinessUrl: request.googleBusinessUrl,
     yelpUrl: request.yelpUrl,
     sampleId: request.sampleId,
+    address: request.address,
+    placeId: request.placeId,
   };
 }
 
@@ -73,11 +103,13 @@ const inputSchema = z.object({
   businessName: z.string().trim().min(2, "Enter the business name.").max(80),
   city: z.string().trim().min(2, "Enter a city or area.").max(80),
   category: z.string().trim().min(2, "Enter a category.").max(60),
-  websiteUrl: httpUrl,
+  websiteUrl: optionalWebsite,
   email: z.email("Enter a valid email.").max(120),
   googleBusinessUrl: z.preprocess(emptyToUndefined, httpUrl.optional()),
   yelpUrl: z.preprocess(emptyToUndefined, httpUrl.optional()),
   sampleId: z.preprocess(emptyToUndefined, z.string().trim().max(40).optional()),
+  address: z.preprocess(emptyToUndefined, z.string().trim().max(180).optional()),
+  placeId: z.preprocess(emptyToUndefined, z.string().trim().max(200).optional()),
 });
 
 export const checkoutSchema = z.object({

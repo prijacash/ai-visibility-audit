@@ -1,4 +1,5 @@
 import { LandingHero } from "@/components/landing-hero";
+import { Reveal } from "@/components/reveal";
 import { SampleHighlights } from "@/components/sample-highlights";
 import { SearchTrendChart } from "@/components/search-trend-chart";
 import { showcaseAudit } from "@/lib/agent/run";
@@ -7,7 +8,7 @@ import { searchTrend } from "@/lib/content/search-trend";
 import { SAMPLE_CHOICES } from "@/lib/demo/choices";
 
 const STEPS = [
-  ["1", "Enter your business", "Name, city, category, and website. The free check starts from that."],
+  ["1", "Enter your business", "Name, city, and category. Confirm the Google listing, then the free score starts."],
   ["2", "Get your free score", "You see an SEO score out of 100, where you rank on Google, and your top 3 problems by name."],
   ["3", "Unlock the fixes", "The Full Audit explains each problem and lists the steps. Competitor Spy is an optional add-on at checkout."],
 ] as const;
@@ -21,8 +22,11 @@ export default function HomePage() {
   return (
     <main>
       <LandingHero />
-      <SearchTrendChart trend={searchTrend} />
+      <Reveal>
+        <SearchTrendChart trend={searchTrend} />
+      </Reveal>
 
+      <Reveal>
       <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="display text-3xl text-navy sm:text-4xl">How it works</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -35,9 +39,13 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      </Reveal>
 
-      <SampleHighlights record={sample} />
+      <Reveal>
+        <SampleHighlights record={sample} />
+      </Reveal>
 
+      <Reveal>
       <section id="pricing" className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="display text-3xl text-navy sm:text-4xl">Pricing</h2>
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
@@ -48,11 +56,12 @@ export default function HomePage() {
               <li>Where you rank on Google for your main search</li>
               <li>Your top 3 problems (named, not explained)</li>
             </ul>
-            <a href="#audit-form" className="mt-5 inline-flex rounded-xl bg-teal px-4 py-3 text-sm font-semibold text-white hover:bg-teal-bright">
+            <a href="#audit-form" className="btn-primary mt-5 inline-flex rounded-xl px-4 py-3 text-sm font-bold">
               Check my score
             </a>
           </article>
-          <article className="rounded-3xl border border-navy bg-white p-5">
+          <article className="relative rounded-3xl border-2 border-teal bg-white p-5 shadow-[0_24px_50px_rgb(4_120_87_/_18%)] lg:-translate-y-2">
+            <p className="mb-3 inline-flex rounded-full bg-gold-soft px-2.5 py-1 text-xs font-bold text-navy">Recommended</p>
             <h3 className="text-lg font-semibold text-navy">Full Audit ({audit})</h3>
             <ul className="mt-4 grid gap-2 text-sm leading-6 text-ink">
               <li>Every finding across Google rank, reviews, website, listings and ChatGPT</li>
@@ -72,6 +81,7 @@ export default function HomePage() {
           </article>
         </div>
       </section>
+      </Reveal>
     </main>
   );
 }

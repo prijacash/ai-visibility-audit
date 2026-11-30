@@ -114,7 +114,7 @@ export function loadOffer(id: string): StoredOffer | null {
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as StoredOffer;
-      if (parsed.input?.businessName && parsed.input.email) offer = parsed;
+      if (parsed.input?.businessName) offer = parsed;
     } catch {
       offer = null;
     }

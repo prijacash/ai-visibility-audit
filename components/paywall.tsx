@@ -8,11 +8,9 @@ import type { AuditOffer } from "@/lib/present";
 
 export function Paywall({ offer }: { offer: AuditOffer }) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   async function checkout() {
     setPending(true);
-    setError(null);
     const existing = loadOffer(offer.id);
     saveOffer({
       id: offer.id,
@@ -20,27 +18,7 @@ export function Paywall({ offer }: { offer: AuditOffer }) {
       variant: offer.variant,
       utm: existing?.utm ?? {},
     });
-    if (offer.checkout === "simulated") {
-      router.push(`/checkout/${offer.id}`);
-      return;
-    }
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ input: offer.input, variant: offer.variant }),
-      });
-      const payload = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !payload.url) {
-        setError(payload.error ?? "Checkout could not be started.");
-        setPending(false);
-        return;
-      }
-      window.location.href = payload.url;
-    } catch {
-      setError("Checkout could not be started.");
-      setPending(false);
-    }
+    router.push(`/checkout/${offer.id}`);
   }
 
   return (
@@ -64,7 +42,7 @@ export function Paywall({ offer }: { offer: AuditOffer }) {
           type="button"
           onClick={checkout}
           disabled={pending}
-          className="rounded-xl bg-teal px-5 py-3 text-sm font-semibold text-white hover:bg-teal-bright disabled:opacity-70"
+          className="btn-primary rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-70"
         >
           {pending ? "Starting checkout…" : `Unlock the Full Audit for ${offer.price}`}
         </button>
@@ -74,7 +52,6 @@ export function Paywall({ offer }: { offer: AuditOffer }) {
           See a sample report
         </Link>
       </p>
-      {error ? <p className="px-5 pb-5 text-sm text-white">{error}</p> : null}
     </section>
   );
 }
